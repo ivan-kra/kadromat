@@ -1,0 +1,10 @@
+.venv/
+.uv-python/
+build/
+dist/
+data/
+data_keep/
+__pycache__/
+*.pyc
+*.spec
+00_Instructions_and_samples/

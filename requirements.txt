@@ -1,0 +1,7 @@
+PySide6==6.12.0
+numpy==2.5.4
+opencv-python-headless==5.0.0.93
+tifffile==2026.10.15
+imagecodecs==2026.10.10
+pillow==13.0.0
+pyinstaller==6.22.3
