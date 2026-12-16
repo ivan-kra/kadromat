@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User guide – Kadromat</title>
+  <meta name="description" content="How to use Kadromat: loading scans, frames, file name patterns, batch processing and keyboard shortcuts.">
+  <link rel="canonical" href="https://ivan-kra.github.io/kadromat/en/guide.html">
+  <link rel="alternate" hreflang="bg" href="https://ivan-kra.github.io/kadromat/guide.html">
+  <link rel="alternate" hreflang="en" href="https://ivan-kra.github.io/kadromat/en/guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://ivan-kra.github.io/kadromat/guide.html">
+  <meta property="og:title" content="User guide – Kadromat">
+  <meta property="og:description" content="How to use Kadromat: loading scans, frames, file name patterns, batch processing and keyboard shortcuts.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ivan-kra.github.io/kadromat/en/guide.html">
+  <meta property="og:image" content="https://ivan-kra.github.io/kadromat/img/main-window.webp">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="../assets/icon-128.png" alt="" width="36" height="36">Kadromat</a>
+      <nav class="site-nav" aria-label="Main menu">
+        <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="guide.html" aria-current="page">User guide</a></li>
+        <li><a href="use-cases.html">Use cases</a></li>
+        <li><a href="technology.html">Technology</a></li>
+        <li><a href="license.html">License</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <ul class="lang" aria-label="Language"><li><a href="../guide.html" hreflang="bg" lang="bg" title="Български">БГ</a></li><li><span aria-current="true" title="English">EN</span></li></ul>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <h1>User guide</h1>
+    <p class="lead">A short guide to using Kadromat. The program’s interface is in Bulgarian, so menus and buttons are given in Bulgarian with an English translation in brackets. The same guide (in Bulgarian) is in the program under <b lang="bg">Помощ → Ръководство</b> (Help → Guide), <kbd>F1</kbd>.</p>
+    <nav aria-label="Contents">
+      <ul>
+        <li><a href="#workflow">Workflow</a></li>
+        <li><a href="#names">File name patterns</a></li>
+        <li><a href="#keys">Keyboard shortcuts</a></li>
+        <li><a href="#panels">Panels and two monitors</a></li>
+        <li><a href="#rotate">Rotating images</a></li>
+        <li><a href="#deskew">Text deskewing</a></li>
+        <li><a href="#files">Files and logs</a></li>
+      </ul>
+    </nav>
+
+    <h2 id="workflow">Workflow</h2>
+    <ol class="steps">
+      <li><b>Load the scans.</b> <b lang="bg">Файл → Отвори папка…</b> (File → Open folder…) (<kbd>Ctrl</kbd> + <kbd>O</kbd>) loads every scan in a folder; you can also drag a folder onto the window. Subfolders are included while <b lang="bg">Файл → Включи подпапките</b> (File → Include subfolders) is ticked (the default).
+        Single images are added with <b lang="bg">Файл → Отвори файл…</b> (File → Open file…) (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>); each further use <b>adds</b> files to those already loaded. A new batch starts with <b lang="bg">Отвори папка…</b> (Open folder…). TIFF, JPEG, PNG and BMP are supported.</li>
+      <li><b>Select thumbnails</b> in the bottom panel: click, <kbd>Shift</kbd>/<kbd>Ctrl</kbd>+click, or <kbd>Ctrl</kbd> + <kbd>A</kbd> for all. <b lang="bg">Редактиране → Избери всички нечетни / четни рамки</b> (Edit → Select all odd / even frames) selects the 1st, 3rd, 5th… or the 2nd, 4th, 6th… thumbnail.</li>
+      <li><b>Add frames</b> with the buttons in the right-hand panel: <b lang="bg">＋ Рамка</b> (+ Frame), <b lang="bg">2 стандартни</b> (2 standard) (red = left, green = right) or <b lang="bg">4 стандартни</b> (4 standard) (for archive and OCR copies). A new frame is added <b>only to the selected</b> images (or to all, if none is selected). <b lang="bg">Изтрий рамки</b> (Delete frames) removes all frames.
+        Click a frame’s box to set it up: position and size, format (TIFF/JPEG/PNG), quality, TIFF compression, colours (colour / grey / 1-bit black and white), output folder, file name pattern and the counter start (<b lang="bg">Брояч от</b> (Counter from)). The <b>⧉</b> button (or <b lang="bg">Рамки → Копирай настройки между рамки…</b> (Frames → Copy settings between frames…)) copies settings from one frame to others.</li>
+      <li><b>Position the frames</b> with the mouse: drag the inside to move a frame, drag an edge or corner to resize it. The change applies to <b>all selected</b> images that have this frame; the others stay as they are, so you can fix just the misaligned shots.
+        <b lang="bg">Приложи към избраните</b> (Apply to selected) and <b lang="bg">Премахни от избраните</b> (Remove from selected) add or remove the frame for the selected images (a cover, for example, may need only one frame). <b lang="bg">Избери всички рамки</b> (Select all frames) selects every image that has the frame.</li>
+      <li><b>Start processing:</b> <b lang="bg">▶ Старт на обработката</b> (▶ Start processing) (<kbd>F5</kbd>) processes the whole batch; <b lang="bg">Само избраните</b> (Selected only) (<kbd>Shift</kbd> + <kbd>F5</kbd>) processes just the selected images. Each image is saved only with the frames applied to it.</li>
+    </ol>
+    <figure class="shot">
+      <img src="../img/thumbnails.webp" width="1200" height="266" loading="lazy" alt="The thumbnail panel: each thumbnail shows the red and green frames on its scan; the fifth thumbnail is selected.">
+      <figcaption>The thumbnails show each image’s frames.</figcaption>
+    </figure>
+    <figure class="shot narrow">
+      <img src="../img/frame-settings.webp" width="805" height="760" loading="lazy" alt="The frame panel: the expanded settings of the left frame (position, size, format, TIFF compression, colours, output folder, file name, counter, text deskewing, corner fill) and the collapsed right frame.">
+      <figcaption>Settings of the left frame (<b lang="bg">Ляво</b> (Left)); the right frame (<b lang="bg">Дясно</b> (Right)) is collapsed below it.</figcaption>
+    </figure>
+    <p>Your work can be saved as a project: <b lang="bg">Файл → Запази проекта</b> (File → Save project) (<kbd>Ctrl</kbd> + <kbd>S</kbd>) and <b lang="bg">Файл → Отвори проект…</b> (File → Open project…) (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>). <b lang="bg">Файл → Възстанови последната сесия</b> (File → Restore last session) brings back the batch and frames from when the program was last closed. Sets of frames can be kept as templates: <b lang="bg">Рамки → Запази рамките като шаблон…</b> (Frames → Save frames as template…) / <b lang="bg">Зареди шаблон с рамки…</b> (Load frame template…).</p>
+
+    <h2 id="names">File name patterns</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Token</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>%f</code></td><td>name of the folder holding the original scans (e.g. <code>br01</code>)</td></tr>
+        <tr><td><code>%c</code></td><td>5-digit counter (<code>00005</code>); <code>%3c</code> for 3 digits, and so on</td></tr>
+        <tr><td><code>%n</code></td><td>original file name without extension</td></tr>
+        <tr><td><code>%p</code></td><td>name of the parent folder of <code>%f</code></td></tr>
+        <tr><td><code>%i</code></td><td>frame number</td></tr>
+        <tr><td><code>%d</code></td><td>date as YYYYMMDD</td></tr>
+        <tr><td><code>%%</code></td><td>a literal <code>%</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>Example: folder <code>br01</code>, frame 1 with pattern <code>%f-%c-l</code> and frame 2 with <code>%f-%c-r</code> → <code>br01-00005-l.tif</code>, <code>br01-00005-r.tif</code>. The extension is added automatically. Tokens also work in the output folder, e.g. <code>D:\Output\%f\TIFF</code>.</p>
+    <p><b lang="bg">Брояч от</b> (Counter from) sets the value of <code>%c</code> for the first scan of the batch (1 by default). Each frame has its own start – e.g. 121 to continue the numbering of a book scanned in parts. The counter follows the scan’s position in the batch, so the left and right pages of one scan get the same number. When subfolders are loaded, the counter restarts for each folder (this can be changed in <b lang="bg">Обработка → Настройки…</b> (Processing → Settings…)).</p>
+
+    <h2 id="keys">Keyboard shortcuts</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Keys</th><th scope="col">Action</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>Open folder</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd></td><td>Open (add) file</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd> / <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>Save project / Open project</td></tr>
+        <tr><td><kbd>+</kbd> / <kbd>−</kbd>, <kbd>Ctrl</kbd>+mouse wheel</td><td>Zoom in / out</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+mouse wheel over thumbnails</td><td>Larger / smaller thumbnails</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>0</kbd> / <kbd>Ctrl</kbd> + <kbd>1</kbd></td><td>Fit to window / 100%</td></tr>
+        <tr><td><kbd>Space</kbd> + drag, middle mouse button</td><td>Pan the image (“hand”)</td></tr>
+        <tr><td>Arrow keys (<kbd>Shift</kbd> = ×10)</td><td>Move the selected frame by 1 px</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + arrow keys</td><td>Change the width / height of the selected frame</td></tr>
+        <tr><td><kbd>PgUp</kbd> / <kbd>PgDn</kbd></td><td>Previous / next image</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>Select all images</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>N</kbd></td><td>Add a frame</td></tr>
+        <tr><td><kbd>R</kbd> / <kbd>Shift</kbd> + <kbd>R</kbd></td><td>Rotate the selected images clockwise / anticlockwise</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Undo / redo frame changes</td></tr>
+        <tr><td><kbd>Delete</kbd> in the thumbnails</td><td>Remove from the batch (the file is not deleted)</td></tr>
+        <tr><td><kbd>F5</kbd> / <kbd>Shift</kbd> + <kbd>F5</kbd></td><td>Start all / selected only</td></tr>
+        <tr><td><kbd>F1</kbd></td><td>Guide</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="panels">Panels and two monitors</h2>
+    <p>The three areas – <b lang="bg">Изображение</b> (Image), <b lang="bg">Миниатюри</b> (Thumbnails) and <b lang="bg">Рамки</b> (Frames) – are panels. Drag a panel by its title bar to move it elsewhere in the window or onto another panel, or drop it outside the window – for example on a second monitor. Double-clicking the title bar detaches the panel or docks it again. A detached panel has a <b lang="bg">Цял екран</b> (Full screen) button. The layout is saved when you close the program. <b lang="bg">Изглед → Панели</b> (View → Panels) shows a hidden panel, and <b lang="bg">Изглед → Стандартна подредба на панелите</b> (View → Default panel layout) puts everything back.</p>
+
+    <h2 id="rotate">Rotating images</h2>
+    <p>If a page was scanned sideways, select its thumbnail (or several) and press <kbd>R</kbd> to rotate 90° clockwise, or <kbd>Shift</kbd> + <kbd>R</kbd> to rotate anticlockwise. The same commands are in the thumbnails’ right-click menu and in <b lang="bg">Редактиране</b> (Edit). Frames rotate together with the image. The cropped files are saved rotated; the original scans are never changed. Undo with <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
+
+    <h2 id="deskew">Text deskewing</h2>
+    <p>A frame’s <b lang="bg">Автоматично изправяне на текста</b> (Automatic text deskewing) option detects the slant of the lines (up to ±5°) and rotates the crop. It is switched on or off <b>only for the selected images</b> – for example, turn it off for pages with illustrations. Empty corners are filled according to <b lang="bg">Запълване на ъглите</b> (Corner fill):</p>
+    <ul>
+      <li><b lang="bg">По съседното съдържание</b> (From neighbouring content) (recommended) – the colour and texture of the paper are recreated from the neighbouring area; letters are not copied.</li>
+      <li><b lang="bg">Цвят на хартията</b> (Paper colour) – a single colour computed from the paper.</li>
+    </ul>
+    <p>Use <b lang="bg">Преглед на резултата…</b> (Preview result…) to check the effect before processing.</p>
+
+    <h2 id="files">Files and logs</h2>
+    <p>TIFF files are saved uncompressed (or with LZW, if chosen) with the same resolution (DPI) and ICC colour profile as the original. Each file is first written under a temporary name and renamed only once it has been saved successfully. A log of every run is kept in the <code>data\logs</code> folder next to the program (<b lang="bg">Обработка → Отвори папката с дневници</b> (Processing → Open log folder)). The original scans are never modified.</p>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Kadromat (Кадромат) 1.4.2 · © 2026 Ivan Kratchanov · <a href="license.html">MIT License</a> · <a href="https://github.com/ivan-kra/kadromat">Source code on GitHub</a></p><p>Made for the Digitisation Centre of the “Ivan Vazov” National Library, Plovdiv, Bulgaria.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kadromat – batch splitting and cropping of scanned book pages</title>
+  <meta name="description" content="Free Windows program for batch splitting two-page book scans and cropping pages to TIFF, JPEG or PNG.">
+  <link rel="canonical" href="https://ivan-kra.github.io/kadromat/en/">
+  <link rel="alternate" hreflang="bg" href="https://ivan-kra.github.io/kadromat/">
+  <link rel="alternate" hreflang="en" href="https://ivan-kra.github.io/kadromat/en/">
+  <link rel="alternate" hreflang="x-default" href="https://ivan-kra.github.io/kadromat/">
+  <meta property="og:title" content="Kadromat – batch splitting and cropping of scanned book pages">
+  <meta property="og:description" content="Free Windows program for batch splitting two-page book scans and cropping pages to TIFF, JPEG or PNG.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ivan-kra.github.io/kadromat/en/">
+  <meta property="og:image" content="https://ivan-kra.github.io/kadromat/img/main-window.webp">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="../assets/icon-128.png" alt="" width="36" height="36">Kadromat</a>
+      <nav class="site-nav" aria-label="Main menu">
+        <ul>
+        <li><a href="./" aria-current="page">Home</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="guide.html">User guide</a></li>
+        <li><a href="use-cases.html">Use cases</a></li>
+        <li><a href="technology.html">Technology</a></li>
+        <li><a href="license.html">License</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <ul class="lang" aria-label="Language"><li><a href="../" hreflang="bg" lang="bg" title="Български">БГ</a></li><li><span aria-current="true" title="English">EN</span></li></ul>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero">
+      <div>
+        <h1>Kadromat <span lang="bg" class="small">(Кадромат)</span></h1>
+        <p class="lead">Batch splitting and cropping of scanned pages – for libraries, archives and anyone digitising books.</p>
+        <p>Set up your frames once – for example a left and a right page – and Kadromat applies them to hundreds of scans at a time. Each frame is saved as its own file, with a consistent name and the original resolution and colour profile.</p>
+        <div class="btn-row">
+          <a class="btn" href="https://github.com/ivan-kra/kadromat/releases/download/v1.4.2/Kadromat-1.4.2-windows-x64.zip">Download for Windows</a>
+          <a class="btn secondary" href="download.html">Version 1.4.2 details</a>
+        </div>
+        <p class="small">Free and open source (MIT License) · Windows 10/11 (64-bit) · no installation · the program’s interface is in Bulgarian</p>
+      </div>
+      <figure class="shot">
+        <img src="../img/main-window.webp" width="1600" height="870" alt="Kadromat main window: an open book with a red frame on the left page and a green frame on the right page, thumbnails of all scans below and the frame settings on the right.">
+        <figcaption>Two frames – left and right page – on a scan from a batch of 18 images.</figcaption>
+      </figure>
+    </section>
+
+    <h2>Key features</h2>
+    <ul class="cards">
+      <li class="card"><h3>Batch processing</h3><p>Load a whole folder (with subfolders) and process every scan with a single press of <kbd>F5</kbd>.</p></li>
+      <li class="card"><h3>Frames for the selection</h3><p>Adjust frames for all selected images at once, then fix the odd misaligned shot on its own.</p></li>
+      <li class="card"><h3>2 or 4 standard frames</h3><p>Left and right page with one click, or four frames – e.g. one set for the archive and one for OCR.</p></li>
+      <li class="card"><h3>TIFF, JPEG and PNG</h3><p>Uncompressed or LZW TIFF that keeps the resolution (DPI) and ICC profile; colour, greyscale or 1-bit black and white.</p></li>
+      <li class="card"><h3>Text deskewing</h3><p>Automatically straightens tilted lines (up to ±5°) and fills the empty corners from the neighbouring paper.</p></li>
+      <li class="card"><h3>Name patterns</h3><p>Patterns such as <code>%f-%c-l</code> give names like <code>br01-00005-l.tif</code>; the counter can continue a book’s numbering.</p></li>
+      <li class="card"><h3>Rotation</h3><p>Pages scanned sideways are rotated with <kbd>R</kbd> / <kbd>Shift</kbd>+<kbd>R</kbd>, frames included.</p></li>
+      <li class="card"><h3>Two monitors</h3><p>The image, thumbnail and frame panels can be detached and maximised on a second monitor.</p></li>
+      <li class="card"><h3>Portable</h3><p>No installation – runs from any folder or USB stick; settings live in a <code>data</code> folder next to the program.</p></li>
+    </ul>
+
+    <h2>Screenshots</h2>
+    <div class="gallery">
+      <figure class="shot">
+        <img src="../img/output-pages.webp" width="1112" height="819" loading="lazy" alt="The result: the two cropped files – a left page of text and a right page with the title “Поля и гори”.">
+        <figcaption>The result: <code>book01-00005-l.tif</code> and <code>book01-00005-r.tif</code>.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../img/batch-done.webp" width="562" height="394" loading="lazy" alt="The processing window: ГОТОВО (done) – 18 succeeded, 0 errors, progress bar at 100%.">
+        <figcaption>The batch of 18 scans finished without errors.</figcaption>
+      </figure>
+    </div>
+    <p>Read the <a href="guide.html">user guide</a> or see <a href="use-cases.html">what it is used for</a>.</p>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Kadromat (Кадромат) 1.4.2 · © 2026 Ivan Kratchanov · <a href="license.html">MIT License</a> · <a href="https://github.com/ivan-kra/kadromat">Source code on GitHub</a></p><p>Made for the Digitisation Centre of the “Ivan Vazov” National Library, Plovdiv, Bulgaria.</p>
+    </div>
+  </footer>
+</body>
+</html>
