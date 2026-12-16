@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Кадромат – пакетно разделяне и изрязване на сканирани страници</title>
-  <meta name="description" content="Безплатна програма за Windows за пакетно разделяне на двустранични сканове на книги и изрязване на страници в TIFF, JPEG или PNG.">
+  <title>Кадромат – множествено разделяне и изрязване на сканирани страници</title>
+  <meta name="description" content="Безплатна програма за Windows за множествено разделяне и изрязване на сканирани страници в TIFF, JPEG или PNG.">
   <link rel="canonical" href="https://ivan-kra.github.io/kadromat/">
   <link rel="alternate" hreflang="bg" href="https://ivan-kra.github.io/kadromat/">
   <link rel="alternate" hreflang="en" href="https://ivan-kra.github.io/kadromat/en/">
   <link rel="alternate" hreflang="x-default" href="https://ivan-kra.github.io/kadromat/">
-  <meta property="og:title" content="Кадромат – пакетно разделяне и изрязване на сканирани страници">
-  <meta property="og:description" content="Безплатна програма за Windows за пакетно разделяне на двустранични сканове на книги и изрязване на страници в TIFF, JPEG или PNG.">
+  <meta property="og:title" content="Кадромат – множествено разделяне и изрязване на сканирани страници">
+  <meta property="og:description" content="Безплатна програма за Windows за множествено разделяне и изрязване на сканирани страници в TIFF, JPEG или PNG.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ivan-kra.github.io/kadromat/">
   <meta property="og:image" content="https://ivan-kra.github.io/kadromat/img/main-window.webp">
@@ -27,7 +27,6 @@
         <li><a href="./" aria-current="page">Начало</a></li>
         <li><a href="download.html">Изтегляне</a></li>
         <li><a href="guide.html">Ръководство</a></li>
-        <li><a href="use-cases.html">Приложения</a></li>
         <li><a href="technology.html">Технологии</a></li>
         <li><a href="license.html">Лиценз</a></li>
         <li><a href="contact.html">Контакт</a></li>
@@ -40,8 +39,8 @@
     <section class="hero">
       <div>
         <h1>Кадромат</h1>
-        <p class="lead">Пакетно разделяне и изрязване на сканирани страници – за библиотеки, архиви и всеки, който дигитализира книги.</p>
-        <p>Задайте рамките веднъж – например лява и дясна страница – и Кадромат ги прилага към стотици сканове наведнъж. Всяка рамка се записва като отделен файл с правилно име, резолюция и цветови профил.</p>
+        <p class="lead">Множествено разделяне и изрязване на сканирани страници.</p>
+        <p>Кадромат прилага зададени рамки към стотици сканирани страници наведнъж. Всяка рамка се записва като отделен файл с определено име, резолюция и формат.</p>
         <div class="btn-row">
           <a class="btn" href="https://github.com/ivan-kra/kadromat/releases/download/v1.5.0/Kadromat-1.5.0-windows-x64.zip">Изтегли за Windows</a>
           <a class="btn secondary" href="download.html">Подробности за версия 1.5.0</a>
@@ -55,36 +54,33 @@
     </section>
 
     <h2>Основни възможности</h2>
-    <ul class="cards">
-      <li class="card"><h3>Пакетна обработка</h3><p>Зареждате цяла папка (и подпапките ѝ) и обработвате всички сканове с едно натискане на <kbd>F5</kbd>.</p></li>
-      <li class="card"><h3>Рамки само за избраните</h3><p>Рамките се наместват за всички избрани изображения наведнъж, а „сбърканите“ кадри се поправят поотделно.</p></li>
-      <li class="card"><h3>2 или 4 стандартни рамки</h3><p>Лява и дясна страница с един бутон или четири рамки – напр. за архивно копие и за OCR.</p></li>
-      <li class="card"><h3>TIFF, JPEG и PNG</h3><p>TIFF без компресия или с LZW, със запазени резолюция (DPI) и ICC профил; цветно, сиво или черно-бяло 1 бит.</p></li>
-      <li class="card"><h3>Изправяне на текста</h3><p>Автоматично изправяне на наклонени редове (до ±5°) и запълване на ъглите според съседното съдържание.</p></li>
-      <li class="card"><h3>Имена по шаблон</h3><p>Шаблони като <code>%f-%c-l</code> дават имена <code>br01-00005-l.tif</code>; броячът може да продължи номерацията на книга.</p></li>
-      <li class="card"><h3>Завъртане</h3><p>Напречно сканирани страници се завъртат с <kbd>R</kbd> / <kbd>Shift</kbd>+<kbd>R</kbd> заедно с рамките им.</p></li>
-      <li class="card"><h3>Два монитора</h3><p>Панелите за изображението, миниатюрите и рамките могат да се откачат и разпънат на втори монитор.</p></li>
-      <li class="card"><h3>Преносима</h3><p>Не се инсталира – работи от всяка папка или USB памет; настройките са в папка <code>data</code> до програмата.</p></li>
-      <li class="card"><h3>Български и английски</h3><p>Интерфейсът е на български по подразбиране; менюто <b>Език / Language</b> го превключва на английски.</p></li>
+    <ul class="features">
+      <li><h3>Множествена обработка</h3><p>Зареждате цяла папка (и подпапките ѝ) и обработвате всички сканирани страници едновременно.</p></li>
+      <li><h3>Коригиране на рамки за избрани страници</h3><p>Рамките се настройват за всички избрани изображения наведнъж, но ако е необходимо, избрани рамки могат да се коригират поотделно.</p></li>
+      <li><h3>Изправяне на текста</h3><p>Автоматично изправяне на наклонени редове (до ±5°) и запълване на ъглите според съседното съдържание.</p></li>
+      <li><h3>Два монитора</h3><p>Панелите за изображението, миниатюрите и рамките могат да се откачат и разпънат на втори монитор.</p></li>
+      <li><h3>Завъртане на страниците</h3><p>Напречно сканирани страници се завъртат с <kbd>R</kbd> / <kbd>Shift</kbd>+<kbd>R</kbd> заедно с рамките им.</p></li>
+      <li><h3>TIFF, JPEG и PNG</h3><p>TIFF без компресия или с LZW, със запазени резолюция (DPI) и ICC профил; цветно, сиво или черно-бяло 1 бит.</p></li>
+      <li><h3>Без инсталация</h3><p>Кадромат не изисква инсталация и работи от всяка папка или USB памет.</p></li>
     </ul>
 
     <h2>Как изглежда</h2>
     <div class="gallery">
       <figure class="shot">
         <img src="img/output-pages.webp" width="1112" height="819" loading="lazy" alt="Резултатът: двата изрязани файла – лява страница с текст и дясна страница със заглавие „Поля и гори“.">
-        <figcaption>Резултатът: <code>book01-00005-l.tif</code> и <code>book01-00005-r.tif</code>.</figcaption>
+        <figcaption>Резултатът: два файла <code>book01-00005-l.tif</code> и <code>book01-00005-r.tif</code>.</figcaption>
       </figure>
       <figure class="shot">
         <img src="img/batch-done.webp" width="562" height="394" loading="lazy" alt="Прозорецът за обработка: ГОТОВО – успешно 18, грешки 0, лента за напредъка на 100%.">
-        <figcaption>Пакетната обработка на 18 скана приключи без грешки.</figcaption>
+        <figcaption>Множествената обработка на 18 сканирани страници приключи без грешки.</figcaption>
       </figure>
     </div>
-    <p>Научете повече в <a href="guide.html">ръководството</a> или вижте <a href="use-cases.html">за какво се използва</a>.</p>
+    <p>Научете повече в <a href="guide.html">ръководството</a>.</p>
 
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <p>Кадромат 1.5.0 · © 2026 Иван Крачанов · <a href="license.html">Лиценз MIT</a> · <a href="https://github.com/ivan-kra/kadromat">Изходен код в GitHub</a></p><p>Създаден за Дигитализационния център на Народна библиотека „Иван Вазов“ – Пловдив.</p>
+      <p>Кадромат 1.5.0 · © 2026 Иван Крачанов · <a href="license.html">Лиценз MIT</a> · <a href="https://github.com/ivan-kra/kadromat">Изходен код в GitHub</a></p><p>Създаден за Дигиталния център на Народна библиотека „Иван Вазов“ – Пловдив.</p>
     </div>
   </footer>
 </body>

@@ -1,4 +1,10 @@
 /* Кадромат – project site. Plain CSS, no build step. */
+/* Sofia Sans (SIL Open Font License 1.1, see fonts/OFL.txt) – has Bulgarian Cyrillic letterforms. */
+@font-face { font-family: "Sofia Sans"; src: url("fonts/SofiaSans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Sofia Sans"; src: url("fonts/SofiaSans-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Sofia Sans"; src: url("fonts/SofiaSans-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Sofia Sans"; src: url("fonts/SofiaSans-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
 :root {
   --bg: #faf8f4;
   --surface: #ffffff;
@@ -37,8 +43,9 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
-  font-size: 1.0625rem;
+  font-family: "Sofia Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  font-size: 1.1875rem;
+  font-feature-settings: "locl" 1;
   line-height: 1.6;
   color: var(--text);
   background: var(--bg);
@@ -128,3 +135,12 @@ ol.steps > li { margin-bottom: 0.75rem; }
 .site-footer .wrap { padding-top: 1.25rem; padding-bottom: 1.5rem; }
 .site-footer p { margin: 0.25rem 0; }
 .shot.narrow img { max-width: 34rem; }
+
+/* Feature list: one row per feature, green accent on the left */
+.features { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 0.75rem; }
+.features li {
+  background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+  border-radius: var(--radius); padding: 0.85rem 1.2rem;
+}
+.features h3 { margin: 0 0 0.2rem; font-size: 1.15rem; font-weight: 700; }
+.features p { margin: 0; font-weight: 400; }
