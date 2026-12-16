@@ -27,7 +27,6 @@
         <li><a href="./">Home</a></li>
         <li><a href="download.html">Download</a></li>
         <li><a href="guide.html" aria-current="page">User guide</a></li>
-        <li><a href="use-cases.html">Use cases</a></li>
         <li><a href="technology.html">Technology</a></li>
         <li><a href="license.html">License</a></li>
         <li><a href="contact.html">Contact</a></li>
@@ -57,30 +56,31 @@
 
     <h2 id="workflow">Workflow</h2>
     <ol class="steps">
-      <li><b>Load the scans.</b> <b>File → Open folder…</b> (<span lang="bg">Файл → Отвори папка…</span>) (<kbd>Ctrl</kbd> + <kbd>O</kbd>) loads every scan in a folder; you can also drag a folder onto the window. Subfolders are included while <b>File → Include subfolders</b> (<span lang="bg">Файл → Включи подпапките</span>) is ticked (the default).
-        Single images are added with <b>File → Open file…</b> (<span lang="bg">Файл → Отвори файл…</span>) (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>); each further use <b>adds</b> files to those already loaded. A new batch starts with <b>Open folder…</b> (<span lang="bg">Отвори папка…</span>). TIFF, JPEG, PNG and BMP are supported.</li>
+      <li><b>Load the scanned pages.</b> <b>File → Open folder…</b> (<span lang="bg">Файл → Отвори папка…</span>) (<kbd>Ctrl</kbd> + <kbd>O</kbd>) loads all scanned pages from the chosen folder; you can also drag the folder onto the window. Subfolders are added too when <b>File → Include subfolders</b> (<span lang="bg">Файл → Включи подпапките</span>) is ticked (the default).
+        Single scanned pages are added with <b>File → Open file…</b> (<span lang="bg">Файл → Отвори файл…</span>) (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>); each further use <b>adds</b> files to those already loaded. A new batch starts with <b>Open folder…</b> (<span lang="bg">Отвори папка…</span>). TIFF, JPEG, PNG and BMP are supported.</li>
       <li><b>Select thumbnails</b> in the bottom panel: click, <kbd>Shift</kbd>/<kbd>Ctrl</kbd>+click, or <kbd>Ctrl</kbd> + <kbd>A</kbd> for all. <b>Edit → Select all odd / even frames</b> (<span lang="bg">Редактиране → Избери всички нечетни / четни рамки</span>) selects the 1st, 3rd, 5th… or the 2nd, 4th, 6th… thumbnail.</li>
-      <li><b>Add frames</b> with the buttons in the right-hand panel: <b>＋ Frame</b> (<span lang="bg">＋ Рамка</span>), <b>2 standard</b> (<span lang="bg">2 стандартни</span>) (red = left, green = right) or <b>4 standard</b> (<span lang="bg">4 стандартни</span>) (for archive and OCR copies). A new frame is added <b>only to the selected</b> images (or to all, if none is selected). <b>Delete frames</b> (<span lang="bg">Изтрий рамки</span>) removes all frames.
-        Click a frame’s box to set it up: position and size, format (TIFF/JPEG/PNG), quality, TIFF compression, colours (colour / grey / 1-bit black and white), output folder, file name pattern and the counter start (<b>Counter from</b> (<span lang="bg">Брояч от</span>)). The <b>⧉</b> button (or <b>Frames → Copy settings between frames…</b> (<span lang="bg">Рамки → Копирай настройки между рамки…</span>)) copies settings from one frame to others.</li>
-      <li><b>Position the frames</b> with the mouse: drag the inside to move a frame, drag an edge or corner to resize it. The change applies to <b>all selected</b> images that have this frame; the others stay as they are, so you can fix just the misaligned shots.
-        <b>Apply to selected</b> (<span lang="bg">Приложи към избраните</span>) and <b>Remove from selected</b> (<span lang="bg">Премахни от избраните</span>) add or remove the frame for the selected images (a cover, for example, may need only one frame). <b>Select all with this frame</b> (<span lang="bg">Избери всички рамки</span>) selects every image that has the frame.</li>
+      <li><b>Add frames</b> with the buttons in the right-hand panel: <b>＋ Frame</b> (<span lang="bg">＋ Рамка</span>), <b>2 standard</b> (<span lang="bg">2 стандартни</span>) (red = left, green = right) or <b>4 standard</b> (<span lang="bg">4 стандартни</span>) (e.g. when you need an inner crop without background and an outer crop with background at the same time). A new frame is added <b>only to the selected</b> images, or to all of them if none is selected. <b>Delete frames</b> (<span lang="bg">Изтрий рамки</span>) removes all frames.
+        Click a frame’s box on the right to set it up: position and size, format (TIFF/JPEG/PNG), quality, TIFF compression, colours (colour / grey / 1-bit black and white), output folder, file name pattern and the counter start (<b>Counter from</b> (<span lang="bg">Брояч от</span>)). The <b>⧉</b> button (or <b>Frames → Copy settings between frames…</b> (<span lang="bg">Рамки → Копирай настройки между рамки…</span>)) copies settings from one frame to selected others.</li>
+      <li><b>Position the frames</b> with the mouse: drag inside a frame to move it, drag an edge or corner to resize it. The change applies to <b>all selected</b> images that have this frame; the others are not changed.
+        <b>Apply to selected</b> (<span lang="bg">Приложи към избраните</span>) and <b>Remove from selected</b> (<span lang="bg">Премахни от избраните</span>) add or remove the frame for the selected images (a cover, for example, may need only one frame). <b>Select all with this frame</b> (<span lang="bg">Избери всички рамки</span>) selects every image that has the frame.
+        <figure class="shot">
+          <img src="../img/thumbnails.webp" width="1200" height="266" loading="lazy" alt="The thumbnail panel: each thumbnail shows the red and green frames on its scan; the fifth thumbnail is selected.">
+          <figcaption>The thumbnails show each image’s frames.</figcaption>
+        </figure>
+        <figure class="shot narrow">
+          <img src="../img/frame-settings.webp" width="805" height="760" loading="lazy" alt="The frame panel: the expanded settings of the left frame (position, size, format, TIFF compression, colours, output folder, file name, counter, text deskewing, corner fill) and the collapsed right frame.">
+          <figcaption>Settings of the left frame (<b>Left</b> (<span lang="bg">Ляво</span>)); the right frame (<b>Right</b> (<span lang="bg">Дясно</span>)) is collapsed below it. Shown in the Bulgarian interface.</figcaption>
+        </figure></li>
       <li><b>Start processing:</b> <b>▶ Start processing</b> (<span lang="bg">▶ Старт на обработката</span>) (<kbd>F5</kbd>) processes the whole batch; <b>Selected only</b> (<span lang="bg">Само избраните</span>) (<kbd>Shift</kbd> + <kbd>F5</kbd>) processes just the selected images. Each image is saved only with the frames applied to it.</li>
     </ol>
-    <figure class="shot">
-      <img src="../img/thumbnails.webp" width="1200" height="266" loading="lazy" alt="The thumbnail panel: each thumbnail shows the red and green frames on its scan; the fifth thumbnail is selected.">
-      <figcaption>The thumbnails show each image’s frames.</figcaption>
-    </figure>
-    <figure class="shot narrow">
-      <img src="../img/frame-settings.webp" width="805" height="760" loading="lazy" alt="The frame panel: the expanded settings of the left frame (position, size, format, TIFF compression, colours, output folder, file name, counter, text deskewing, corner fill) and the collapsed right frame.">
-      <figcaption>Settings of the left frame (<b>Left</b> (<span lang="bg">Ляво</span>)); the right frame (<b>Right</b> (<span lang="bg">Дясно</span>)) is collapsed below it. Shown in the Bulgarian interface.</figcaption>
-    </figure>
+
     <p>Your work can be saved as a project: <b>File → Save project</b> (<span lang="bg">Файл → Запази проекта</span>) (<kbd>Ctrl</kbd> + <kbd>S</kbd>) and <b>File → Open project…</b> (<span lang="bg">Файл → Отвори проект…</span>) (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>). <b>File → Restore last session</b> (<span lang="bg">Файл → Възстанови последната сесия</span>) brings back the batch and frames from when the program was last closed. Sets of frames can be kept as templates: <b>Frames → Save frames as template…</b> (<span lang="bg">Рамки → Запази рамките като шаблон…</span>) / <b>Load frame template…</b> (<span lang="bg">Зареди шаблон с рамки…</span>).</p>
 
     <h2 id="names">File name patterns</h2>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Token</th><th scope="col">Meaning</th></tr></thead>
       <tbody>
-        <tr><td><code>%f</code></td><td>name of the folder holding the original scans (e.g. <code>br01</code>)</td></tr>
+        <tr><td><code>%f</code></td><td>name of the folder holding the original scanned pages (e.g. <code>br01</code>)</td></tr>
         <tr><td><code>%c</code></td><td>5-digit counter (<code>00005</code>); <code>%3c</code> for 3 digits, and so on</td></tr>
         <tr><td><code>%n</code></td><td>original file name without extension</td></tr>
         <tr><td><code>%p</code></td><td>name of the parent folder of <code>%f</code></td></tr>
@@ -117,7 +117,7 @@
     </table></div>
 
     <h2 id="panels">Panels and two monitors</h2>
-    <p>The three areas – <b>Image</b> (<span lang="bg">Изображение</span>), <b>Thumbnails</b> (<span lang="bg">Миниатюри</span>) and <b>Frames</b> (<span lang="bg">Рамки</span>) – are panels. Drag a panel by its title bar to move it elsewhere in the window or onto another panel, or drop it outside the window – for example on a second monitor. Double-clicking the title bar detaches the panel or docks it again. A detached panel has a <b>Full screen</b> (<span lang="bg">Цял екран</span>) button. The layout is saved when you close the program. <b>View → Panels</b> (<span lang="bg">Изглед → Панели</span>) shows a hidden panel, and <b>View → Standard panel layout</b> (<span lang="bg">Изглед → Стандартна подредба на панелите</span>) puts everything back.</p>
+    <p>The three areas – <b>Image</b> (<span lang="bg">Изображение</span>), <b>Thumbnails</b> (<span lang="bg">Миниатюри</span>) and <b>Frames</b> (<span lang="bg">Рамки</span>) – are movable panels. To move one, click and hold its title bar. You can move it elsewhere in the window, onto another panel, or drop it outside the window – for example on a second monitor. Double-clicking the title bar detaches the panel or docks it again. A detached panel has a <b>Full screen</b> (<span lang="bg">Цял екран</span>) button. The layout is saved when you close the program. <b>View → Panels</b> (<span lang="bg">Изглед → Панели</span>) shows a hidden panel, and <b>View → Standard panel layout</b> (<span lang="bg">Изглед → Стандартна подредба на панелите</span>) puts them all back in place.</p>
 
     <h2 id="rotate">Rotating images</h2>
     <p>If a page was scanned sideways, select its thumbnail (or several) and press <kbd>R</kbd> to rotate 90° clockwise, or <kbd>Shift</kbd> + <kbd>R</kbd> to rotate anticlockwise. The same commands are in the thumbnails’ right-click menu and in <b>Edit</b> (<span lang="bg">Редактиране</span>). Frames rotate together with the image. The cropped files are saved rotated; the original scans are never changed. Undo with <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
@@ -126,7 +126,7 @@
     <p>A frame’s <b>Automatically straighten the text</b> (<span lang="bg">Автоматично изправяне на текста</span>) option detects the slant of the lines (up to ±5°) and rotates the crop. It is switched on or off <b>only for the selected images</b> – for example, turn it off for pages with illustrations. Empty corners are filled according to <b>Corner fill</b> (<span lang="bg">Запълване на ъглите</span>):</p>
     <ul>
       <li><b>From neighbouring content</b> (<span lang="bg">По съседното съдържание</span>) (recommended) – the colour and texture of the paper are recreated from the neighbouring area; letters are not copied.</li>
-      <li><b>Paper colour</b> (<span lang="bg">Цвят на хартията</span>) – a single colour computed from the paper.</li>
+      <li><b>Paper colour</b> (<span lang="bg">Цвят на хартията</span>) – a single colour computed according to the paper.</li>
     </ul>
     <p>Use <b>Preview the result…</b> (<span lang="bg">Преглед на резултата…</span>) to check the effect before processing.</p>
 
@@ -136,7 +136,7 @@
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <p>Kadromat (Кадромат) 1.5.0 · © 2026 Ivan Kratchanov · <a href="license.html">MIT License</a> · <a href="https://github.com/ivan-kra/kadromat">Source code on GitHub</a></p><p>Made for the Digitisation Centre of the “Ivan Vazov” National Library, Plovdiv, Bulgaria.</p>
+      <p>Kadromat (Кадромат) 1.5.0 · © 2026 Ivan Kratchanov · <a href="license.html">MIT License</a> · <a href="https://github.com/ivan-kra/kadromat">Source code on GitHub</a></p><p>Made for the Digital Centre of the “Ivan Vazov” National Library, Plovdiv, Bulgaria.</p>
     </div>
   </footer>
 </body>
