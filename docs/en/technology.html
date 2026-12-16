@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Technology – Kadromat</title>
+  <meta name="description" content="What Kadromat is built with: Python 3.12, PySide6/Qt, OpenCV, NumPy, tifffile, Pillow, imagecodecs and PyInstaller.">
+  <link rel="canonical" href="https://ivan-kra.github.io/kadromat/en/technology.html">
+  <link rel="alternate" hreflang="bg" href="https://ivan-kra.github.io/kadromat/technology.html">
+  <link rel="alternate" hreflang="en" href="https://ivan-kra.github.io/kadromat/en/technology.html">
+  <link rel="alternate" hreflang="x-default" href="https://ivan-kra.github.io/kadromat/technology.html">
+  <meta property="og:title" content="Technology – Kadromat">
+  <meta property="og:description" content="What Kadromat is built with: Python 3.12, PySide6/Qt, OpenCV, NumPy, tifffile, Pillow, imagecodecs and PyInstaller.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ivan-kra.github.io/kadromat/en/technology.html">
+  <meta property="og:image" content="https://ivan-kra.github.io/kadromat/img/main-window.webp">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="../assets/icon-128.png" alt="" width="36" height="36">Kadromat</a>
+      <nav class="site-nav" aria-label="Main menu">
+        <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="guide.html">User guide</a></li>
+        <li><a href="use-cases.html">Use cases</a></li>
+        <li><a href="technology.html" aria-current="page">Technology</a></li>
+        <li><a href="license.html">License</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <ul class="lang" aria-label="Language"><li><a href="../technology.html" hreflang="bg" lang="bg" title="Български">БГ</a></li><li><span aria-current="true" title="English">EN</span></li></ul>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <h1>Technology</h1>
+    <p class="lead">Kadromat is written in Python on top of well-established open-source libraries.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Component</th><th scope="col">What it does</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://www.python.org/">Python 3.12</a></td><td>The program’s language.</td></tr>
+        <tr><td><a href="https://doc.qt.io/qtforpython-6/">PySide6 (Qt 6)</a></td><td>The user interface: windows, panels, thumbnails, frames.</td></tr>
+        <tr><td><a href="https://opencv.org/">OpenCV</a></td><td>Cropping, rotation, text-skew detection and corner filling.</td></tr>
+        <tr><td><a href="https://numpy.org/">NumPy</a></td><td>Handling images as pixel arrays.</td></tr>
+        <tr><td><a href="https://github.com/cgohlke/tifffile">tifffile</a></td><td>Reading and writing TIFF, including DPI and ICC profile.</td></tr>
+        <tr><td><a href="https://github.com/cgohlke/imagecodecs">imagecodecs</a></td><td>Codecs for compressed TIFF (e.g. LZW).</td></tr>
+        <tr><td><a href="https://python-pillow.org/">Pillow</a></td><td>Writing JPEG and PNG and handling metadata.</td></tr>
+        <tr><td><a href="https://pyinstaller.org/">PyInstaller</a></td><td>Packs everything into a self-contained folder with <code lang="bg">Кадромат.exe</code> – no Python installation needed.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Exact versions are pinned in <a href="https://github.com/ivan-kra/kadromat/blob/main/requirements.txt"><code>requirements.txt</code></a>.</p>
+
+    <h2>How it is built</h2>
+    <p>The program is built on Windows with Python 3.12 (the environment is created with <a href="https://docs.astral.sh/uv/">uv</a>):</p>
+    <pre><code>uv venv .venv --python 3.12
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+build.bat</code></pre>
+    <p><code>build.bat</code> generates the icon and version information and runs PyInstaller. The result is the portable folder <code lang="bg">dist\Кадромат\</code> containing <code lang="bg">Кадромат.exe</code>, which is zipped for the release. To run from source, use <code>run_from_source.bat</code>.</p>
+    <p>The source code lives in <code>src/kadromat</code>: <code>app.py</code> (main window), <code>canvas.py</code> (image and frames), <code>thumbs.py</code> (thumbnails), <code>framepanel.py</code> (frame settings), <code>batch.py</code> (batch processing) and <code>imaging.py</code> (cropping, deskewing and saving).</p>
+    <p>See the <a href="https://github.com/ivan-kra/kadromat">GitHub repository</a>.</p>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Kadromat (Кадромат) 1.4.2 · © 2026 Ivan Kratchanov · <a href="license.html">MIT License</a> · <a href="https://github.com/ivan-kra/kadromat">Source code on GitHub</a></p><p>Made for the Digitisation Centre of the “Ivan Vazov” National Library, Plovdiv, Bulgaria.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact – Kadromat</title>
+  <meta name="description" content="Contact the creator of Kadromat – Ivan Kratchanov.">
+  <link rel="canonical" href="https://ivan-kra.github.io/kadromat/en/contact.html">
+  <link rel="alternate" hreflang="bg" href="https://ivan-kra.github.io/kadromat/contact.html">
+  <link rel="alternate" hreflang="en" href="https://ivan-kra.github.io/kadromat/en/contact.html">
+  <link rel="alternate" hreflang="x-default" href="https://ivan-kra.github.io/kadromat/contact.html">
+  <meta property="og:title" content="Contact – Kadromat">
+  <meta property="og:description" content="Contact the creator of Kadromat – Ivan Kratchanov.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ivan-kra.github.io/kadromat/en/contact.html">
+  <meta property="og:image" content="https://ivan-kra.github.io/kadromat/img/main-window.webp">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="../assets/icon-128.png" alt="" width="36" height="36">Kadromat</a>
+      <nav class="site-nav" aria-label="Main menu">
+        <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="guide.html">User guide</a></li>
+        <li><a href="use-cases.html">Use cases</a></li>
+        <li><a href="technology.html">Technology</a></li>
+        <li><a href="license.html">License</a></li>
+        <li><a href="contact.html" aria-current="page">Contact</a></li>
+        </ul>
+      </nav>
+      <ul class="lang" aria-label="Language"><li><a href="../contact.html" hreflang="bg" lang="bg" title="Български">БГ</a></li><li><span aria-current="true" title="English">EN</span></li></ul>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <h1>Contact</h1>
+    <dl class="facts">
+      <dt>Creator</dt><dd>Ivan Kratchanov <span lang="bg">(Иван Крачанов)</span></dd>
+      <dt>Email</dt><dd id="mail">ivankra (at) gmail.com</dd>
+    </dl>
+    <script>
+      // Optional: turn the spelled-out address into a mailto link (kept out of the HTML to deter harvesters).
+      (function () {
+        var el = document.getElementById("mail");
+        if (!el) return;
+        var addr = ["ivankra", "gmail.com"].join("@");
+        var a = document.createElement("a");
+        a.href = "mailto:" + addr;
+        a.textContent = addr;
+        el.replaceChildren(a);
+      })();
+    </script>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Kadromat (Кадромат) 1.4.2 · © 2026 Ivan Kratchanov · <a href="license.html">MIT License</a> · <a href="https://github.com/ivan-kra/kadromat">Source code on GitHub</a></p><p>Made for the Digitisation Centre of the “Ivan Vazov” National Library, Plovdiv, Bulgaria.</p>
+    </div>
+  </footer>
+</body>
+</html>

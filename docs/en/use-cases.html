@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use cases – Kadromat</title>
+  <meta name="description" content="What Kadromat is used for: library and archive digitisation, splitting two-page book scans, batch cropping, TIFF for preservation.">
+  <link rel="canonical" href="https://ivan-kra.github.io/kadromat/en/use-cases.html">
+  <link rel="alternate" hreflang="bg" href="https://ivan-kra.github.io/kadromat/use-cases.html">
+  <link rel="alternate" hreflang="en" href="https://ivan-kra.github.io/kadromat/en/use-cases.html">
+  <link rel="alternate" hreflang="x-default" href="https://ivan-kra.github.io/kadromat/use-cases.html">
+  <meta property="og:title" content="Use cases – Kadromat">
+  <meta property="og:description" content="What Kadromat is used for: library and archive digitisation, splitting two-page book scans, batch cropping, TIFF for preservation.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ivan-kra.github.io/kadromat/en/use-cases.html">
+  <meta property="og:image" content="https://ivan-kra.github.io/kadromat/img/main-window.webp">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="../assets/icon-128.png" alt="" width="36" height="36">Kadromat</a>
+      <nav class="site-nav" aria-label="Main menu">
+        <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="guide.html">User guide</a></li>
+        <li><a href="use-cases.html" aria-current="page">Use cases</a></li>
+        <li><a href="technology.html">Technology</a></li>
+        <li><a href="license.html">License</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <ul class="lang" aria-label="Language"><li><a href="../use-cases.html" hreflang="bg" lang="bg" title="Български">БГ</a></li><li><span aria-current="true" title="English">EN</span></li></ul>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <h1>Use cases</h1>
+    <p class="lead">Kadromat was made for daily work at the Digitisation Centre of the “Ivan Vazov” National Library in Plovdiv, but it helps wherever books and documents are scanned.</p>
+    <ul class="cards">
+      <li class="card"><h3>Library and archive digitisation</h3><p>Process hundreds of scans from a book scanner or camera: split, crop and name them consistently, ready for a digital library or catalogue.</p></li>
+      <li class="card"><h3>Two-page book scans</h3><p>Scan the open book in one shot; Kadromat splits each image into a left and a right page with the same number (<code>…-00005-l</code>, <code>…-00005-r</code>).</p></li>
+      <li class="card"><h3>Batch splitting and cropping</h3><p>Set the frames once and apply them to the whole batch; fix only the shots where the book moved.</p></li>
+      <li class="card"><h3>TIFF for long-term preservation</h3><p>Lossless archival TIFF (uncompressed or LZW) that keeps the DPI and ICC profile, plus JPEG/PNG copies for the web when needed.</p></li>
+      <li class="card"><h3>Copies for OCR</h3><p>With four standard frames, one scan yields both an archival copy and a copy for text recognition – e.g. greyscale or 1-bit black and white.</p></li>
+      <li class="card"><h3>Manuscripts, newspapers, records</h3><p>Any material with a repeating page layout – bound newspapers, files, notebooks – is handled the same way.</p></li>
+    </ul>
+    <h2>A typical day</h2>
+    <ol class="steps">
+      <li>The scanned book is in a folder, e.g. <code>br01</code>.</li>
+      <li>In Kadromat: <b lang="bg">Отвори папка…</b> (Open folder…) → <b lang="bg">2 стандартни</b> (2 standard) → place the frames over the first pages.</li>
+      <li>Page through with <kbd>PgDn</kbd>; where the book moved, select those shots and adjust their frames.</li>
+      <li><kbd>F5</kbd> – <code>br01-00001-l.tif</code>, <code>br01-00001-r.tif</code>… are ready in the output folder, and the log records the run.</li>
+    </ol>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Kadromat (Кадромат) 1.4.2 · © 2026 Ivan Kratchanov · <a href="license.html">MIT License</a> · <a href="https://github.com/ivan-kra/kadromat">Source code on GitHub</a></p><p>Made for the Digitisation Centre of the “Ivan Vazov” National Library, Plovdiv, Bulgaria.</p>
+    </div>
+  </footer>
+</body>
+</html>
