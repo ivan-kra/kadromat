@@ -8,7 +8,8 @@ import sys
 from collections import OrderedDict
 
 from PySide6.QtCore import (
-    QByteArray, QEvent, QItemSelection, QItemSelectionModel, QPoint, QRect, QSize, Qt, QThreadPool, QTimer, QUrl,
+    QByteArray, QEvent, QItemSelection, QItemSelectionModel, QLibraryInfo, QLocale, QPoint, QProcess, QRect, QSize, Qt,
+    QThreadPool, QTimer, QTranslator, QUrl,
 )
 from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QGuiApplication, QIcon, QImage, QKeySequence, QPixmap
 from PySide6.QtWidgets import (
@@ -17,9 +18,10 @@ from PySide6.QtWidgets import (
     QTextBrowser, QToolButton, QVBoxLayout, QWidget,
 )
 
-from . import __version__, imaging
+from . import __version__, i18n, imaging
 from .batch import BatchDialog, Task
 from .canvas import ImageCanvas
+from .i18n import tr
 from .framepanel import CopySettingsDialog, FrameBox, FramePanel, copy_frame_settings
 from .model import (
     LEGACY_PROJECT_EXT, PROJECT_EXT, PROJECT_EXTS, FrameDef, ImageEntry, Project, output_path, preset_frame,
@@ -27,12 +29,24 @@ from .model import (
 )
 from .thumbs import ROLE_ENTRY, PreviewJob, ThumbList, _Signals, np_to_qimage
 
-APP_NAME = "Кадромат"
+APP_NAME = "Кадромат"          # also the settings folder name: not translated
 AUTHOR = "Иван Крачанов"
 LICENSE_URL = "https://opensource.org/license/mit"
-IMAGE_FILTER = "Изображения (*.tif *.tiff *.jpg *.jpeg *.png *.bmp)"
-PROJECT_FILTER = f"Проект {APP_NAME} (*{PROJECT_EXT})"
-PROJECT_OPEN_FILTER = f"Проект {APP_NAME} (*{PROJECT_EXT} *{LEGACY_PROJECT_EXT})"
+RESTART_QUESTION = "Езикът на интерфейса ще се смени след рестартиране на програмата. Да се рестартира ли сега?"
+
+
+def app_title() -> str:
+    """Program name as shown to the user: Кадромат, in English Kadromat."""
+    return tr(APP_NAME)
+
+
+def image_filter() -> str:
+    return tr("Изображения") + " (*.tif *.tiff *.jpg *.jpeg *.png *.bmp)"
+
+
+def project_filter(open_old=False) -> str:
+    exts = f"*{PROJECT_EXT} *{LEGACY_PROJECT_EXT}" if open_old else f"*{PROJECT_EXT}"
+    return tr("Проект {app}").format(app=app_title()) + f" ({exts})"
 
 
 # --------------------------------------------------------------------------- paths / settings
@@ -196,6 +210,10 @@ HELP_HTML = """
 <p>TIFF файловете се записват без компресия (или LZW по избор) със същата резолюция (DPI) и
 ICC цветови профил като оригинала. Всеки файл се записва първо като временен и се преименува
 едва след успешен запис. Дневник на всяка обработка се пази в папка <i>data\\logs</i>.</p>
+<h3>Език на интерфейса</h3>
+<p>Менюто <b>Език / Language</b> превключва интерфейса между български и английски. Изборът се запазва в
+настройките и се прилага след рестартиране – програмата предлага да се рестартира веднага и отваря отново
+заредената партида. Езикът не влияе на записваните файлове.</p>
 <h3>Създател и лиценз</h3>
 <p>Създател: <b>Иван Крачанов</b>. Copyright © 2026 Иван Крачанов.</p>
 <p>Кадромат се разпространява под <b>лиценз MIT</b>. Всеки може безплатно да използва, копира, променя, обединява с
@@ -203,6 +221,116 @@ ICC цветови профил като оригинала. Всеки файл
 авторските права и текстът на лиценза се запазват във всички копия. Програмата се предоставя „както е“, без
 каквато и да е гаранция.</p>
 <p>Пълният текст е във файла <i>LICENSE</i> до програмата. Официално обяснение на лиценза:
+<a href="https://opensource.org/license/mit">https://opensource.org/license/mit</a></p>
+"""
+
+
+HELP_HTML_EN = """
+<h2>Kadromat – short guide</h2>
+<h3>Workflow</h3>
+<ol>
+<li><b>File → Open folder…</b> (Ctrl+O) chooses a folder of scans. The check mark
+<b>File → Include subfolders</b> (on by default) decides whether subfolders are loaded too. A folder can also be dragged onto the window.
+Single images are loaded with <b>File → Open file…</b> (Ctrl+Shift+F) –
+in the dialog you can choose several files with <b>Ctrl</b>/<b>Shift</b>+click or by dragging the mouse.
+Every further “Open file…” <b>adds</b> the files to those already loaded (a file chosen again is not added twice).
+A new batch starts with <b>Open folder…</b>; unneeded thumbnails are removed with right-click → “Remove from the batch”.</li>
+<li>Select thumbnails at the bottom: click, <b>Shift</b>/<b>Ctrl</b>+click or <b>Ctrl+A</b> for all.
+<b>Edit → Select all odd / even frames</b> selects the 1st, 3rd, 5th… or the 2nd, 4th, 6th… thumbnail.</li>
+<li>Add frames with the <b>＋ Frame</b> button in the right panel. <b>2 standard</b> adds two equal frames –
+red (left) and green (right); <b>4 standard</b> adds four (archive and OCR).
+<b>A new frame is added only to the selected images</b> (to all of them if none are selected).
+The <b>Delete frames</b> button deletes all frames at once.
+Click a frame's box to expand and set it up: size, format, quality, colours,
+output folder, file name template and counter start. The frame's <b>⧉</b> button (or
+<b>Frames → Copy settings between frames…</b>) copies chosen settings from one frame to others.</li>
+<li>Place the frames in the central area with the mouse (drag the inside to move;
+drag an edge or a corner to resize). The change applies to <b>all selected</b> images
+the frame is applied to. The other images are not affected – so only the “wrong” shots
+can be corrected.</li>
+<li>The frame's box shows how many of the selected images it is applied to. The buttons
+<b>Apply to selected</b> and <b>Remove from selected</b> add or remove the frame only for the selected
+images (e.g. the cover may have only one frame). The thumbnails show the frames of every image.
+When you click the box of a frame that the shown image does not have, the centre shows the first
+selected image with that frame. The <b>Select all with this frame</b> button in the box selects all
+images of the batch the frame is applied to.</li>
+<li><b>▶ Start</b> (F5) processes all images of the batch; <b>Selected only</b> (Shift+F5) only the selected ones.
+For every image only the frames applied to it are saved.</li>
+</ol>
+<h3>File name template</h3>
+<table cellpadding="2">
+<tr><td><b>%f</b></td><td>name of the folder with the original scans (e.g. br01)</td></tr>
+<tr><td><b>%c</b></td><td>counter with 5 digits (00001). <b>%3c</b> – with 3 digits, etc.</td></tr>
+<tr><td><b>%n</b></td><td>name of the original file (without extension)</td></tr>
+<tr><td><b>%p</b></td><td>name of the parent folder</td></tr>
+<tr><td><b>%i</b></td><td>frame number</td></tr>
+<tr><td><b>%d</b></td><td>date YYYYMMDD</td></tr>
+<tr><td><b>%%</b></td><td>the % sign</td></tr>
+</table>
+<p>Example: folder <i>br01</i>, frame 1 with the template <b>%f-%c-l</b> and frame 2 with <b>%f-%c-r</b> →
+<i>br01-00005-l.tif</i>, <i>br01-00005-r.tif</i>.</p>
+<p><b>Counter from:</b> the field below the name template sets the value of <b>%c</b> for the first scan of the batch
+(1 by default). Every frame has its own start – e.g. 121 to continue the numbering of a book
+scanned in parts. The counter follows the scan's position in the batch, so the left and right
+page of one scan get the same number. With subfolders loaded the counter starts again for every
+folder (this can be changed in <b>Processing → Settings</b>).
+The tokens can be used in the output folder too, e.g. <i>D:\\Output\\%f\\TIFF</i>.</p>
+<h3>Keys</h3>
+<table cellpadding="2">
+<tr><td><b>+ / −</b>, Ctrl+wheel</td><td>zoom in / out</td></tr>
+<tr><td><b>Ctrl+wheel</b> (in the thumbnails)</td><td>larger / smaller thumbnails</td></tr>
+<tr><td><b>Ctrl+0</b> / <b>Ctrl+1</b></td><td>fit to window / 100%</td></tr>
+<tr><td><b>Space</b> + drag, middle button</td><td>move the image (“hand”)</td></tr>
+<tr><td><b>Arrows</b> (Shift = ×10)</td><td>move the selected frame by 1 px</td></tr>
+<tr><td><b>Ctrl+arrows</b></td><td>change the width/height of the selected frame</td></tr>
+<tr><td><b>PgUp / PgDn</b></td><td>previous / next image</td></tr>
+<tr><td><b>R</b> / <b>Shift+R</b></td><td>rotate the selected images clockwise / counter-clockwise</td></tr>
+<tr><td><b>Ctrl+Z / Ctrl+Y</b></td><td>undo / redo changes to the frames</td></tr>
+<tr><td><b>Delete</b> (in the thumbnails)</td><td>remove from the batch (the file is not deleted)</td></tr>
+<tr><td><b>F5 / Shift+F5</b></td><td>start all / selected only</td></tr>
+</table>
+<h3>Panels and two monitors</h3>
+<p>The three areas (<b>Image</b>, <b>Thumbnails</b>, <b>Frames</b>) are panels. Drag a panel by its title
+bar to move it elsewhere in the window or onto another panel, or drop it outside the
+window – for example on the second monitor. Double-clicking the title bar detaches the panel or puts it
+back. A detached panel has a <b>Full screen</b> button in its title bar – it fills the whole monitor the panel is
+on; the size can also be changed by dragging the edges. The arrangement is kept when the program is closed. <b>View → Panels</b> shows a hidden panel, and
+<b>View → Standard panel layout</b> puts everything back in its place.</p>
+<h3>Rotating images</h3>
+<p>If a page was scanned sideways (e.g. an illustration in landscape orientation), select its thumbnail (or several) and
+press <b>R</b> to rotate 90° clockwise, or <b>Shift+R</b> to rotate counter-clockwise.
+The same commands are in the right-click menu of the thumbnails and in <b>Edit</b>. The frames of the rotated
+images turn with them and keep their proportions – they cover the same part of the page. The cut-out
+files are saved rotated; the original scans are not changed. A rotation can be undone with Ctrl+Z.</p>
+<h3>Straightening the text</h3>
+<p>The frame option “Automatically straighten the text” detects the slant of the lines (up to ±5°)
+and rotates the cut-out. The option is switched on/off <b>only for the selected images</b> – e.g.
+select the pages with illustrations and switch straightening off only for them. If the selected images have
+different values, the check box is half filled; a click switches it on for all selected.
+The corners (triangles) left without image are filled according to
+the <b>Corner fill</b> setting:</p>
+<ul>
+<li><b>From neighbouring content</b> (recommended) – the colour is taken from the neighbouring pixels along each edge
+(black next to a black border, beige next to paper), and the texture (the grain of the paper or cloth) is recreated from
+the neighbouring area – similar to “Content-Aware Fill” in Photoshop. Letters are not copied.</li>
+<li><b>Paper colour</b> – one common colour, computed from the paper.</li>
+</ul>
+<p>Use “Preview the result…” to check the effect.</p>
+<h3>Files</h3>
+<p>TIFF files are saved uncompressed (or LZW if chosen) with the same resolution (DPI) and
+ICC colour profile as the original. Every file is first written as a temporary file and renamed
+only after it was written successfully. A log of every run is kept in the <i>data\\logs</i> folder.</p>
+<h3>Interface language</h3>
+<p>The <b>Език / Language</b> menu switches the interface between Bulgarian and English. The choice is kept in the
+settings and applied after a restart – the program offers to restart at once and reopens the loaded
+batch. The language does not affect the saved files.</p>
+<h3>Author and license</h3>
+<p>Author: <b>Ivan Kratchanov</b>. Copyright © 2026 Ivan Kratchanov.</p>
+<p>Kadromat is distributed under the <b>MIT license</b>. Anyone may use, copy, modify, merge with
+other programs, publish, distribute, sublicense and sell copies of the program free of charge, provided that the
+copyright notice and the license text are kept in all copies. The program is provided “as is”, without
+warranty of any kind.</p>
+<p>The full text is in the <i>LICENSE</i> file next to the program. Official explanation of the license:
 <a href="https://opensource.org/license/mit">https://opensource.org/license/mit</a></p>
 """
 
@@ -228,7 +356,7 @@ class DockTitleBar(QWidget):
         self.float_btn = self._button(lambda: dock.setFloating(not dock.isFloating()))
         close_btn = self._button(dock.close)
         close_btn.setIcon(self.style().standardIcon(QStyle.SP_TitleBarCloseButton))
-        close_btn.setToolTip("Скрий панела (Изглед → Панели го показва отново)")
+        close_btn.setToolTip(tr("Скрий панела (Изглед → Панели го показва отново)"))
         for b in (self.max_btn, self.float_btn, close_btn):
             lay.addWidget(b)
         self.sync()
@@ -245,11 +373,11 @@ class DockTitleBar(QWidget):
         st = self.style()
         floating = self.dock.isFloating()
         self.float_btn.setIcon(st.standardIcon(QStyle.SP_TitleBarNormalButton))
-        self.float_btn.setToolTip("Върни панела в главния прозорец" if floating else "Откачи панела")
+        self.float_btn.setToolTip(tr("Върни панела в главния прозорец") if floating else tr("Откачи панела"))
         self.max_btn.setVisible(floating)
         maxed = self.dock.is_maximized()
         self.max_btn.setIcon(st.standardIcon(QStyle.SP_TitleBarNormalButton if maxed else QStyle.SP_TitleBarMaxButton))
-        self.max_btn.setToolTip("Върни предишния размер" if maxed else "Цял екран")
+        self.max_btn.setToolTip(tr("Върни предишния размер") if maxed else tr("Цял екран"))
 
 
 class PanelDock(QDockWidget):
@@ -323,7 +451,7 @@ class MainWindow(QMainWindow):
         self._preview_pool = QThreadPool(self)
         self._preview_pool.setMaxThreadCount(1)
 
-        self.setWindowTitle(APP_NAME)
+        self.setWindowTitle(app_title())
         ic = resource("icon.ico")
         if ic:
             self.setWindowIcon(QIcon(ic))
@@ -343,14 +471,14 @@ class MainWindow(QMainWindow):
         cv.setSpacing(2)
         top = QHBoxLayout()
         top.setContentsMargins(4, 4, 4, 0)
-        self.start_btn = QPushButton("▶  Старт на обработката")
-        self.start_btn.setToolTip("Обработва всички изображения от партидата (F5)")
+        self.start_btn = QPushButton(tr("▶  Старт на обработката"))
+        self.start_btn.setToolTip(tr("Обработва всички изображения от партидата (F5)"))
         self.start_btn.setStyleSheet(
             "QPushButton { background: #2e9d44; color: white; font-weight: bold; padding: 6px 14px; border-radius: 4px; }"
             "QPushButton:hover { background: #36b04e; } QPushButton:disabled { background: #9bbfa3; }")
         self.start_btn.clicked.connect(lambda: self.start_batch(False))
-        self.start_sel_btn = QPushButton("Само избраните")
-        self.start_sel_btn.setToolTip("Обработва само избраните изображения (Shift+F5)")
+        self.start_sel_btn = QPushButton(tr("Само избраните"))
+        self.start_sel_btn.setToolTip(tr("Обработва само избраните изображения (Shift+F5)"))
         self.start_sel_btn.clicked.connect(lambda: self.start_batch(True))
         self.info_lbl = QLabel()
         top.addWidget(self.start_btn)
@@ -364,16 +492,16 @@ class MainWindow(QMainWindow):
 
         bottom = QHBoxLayout()
         bottom.setContentsMargins(4, 0, 4, 4)
-        zo = QToolButton(); zo.setText("−"); zo.setToolTip("Намаляване (−)"); zo.clicked.connect(lambda: self.canvas.zoom_by(1 / 1.25))
-        zi = QToolButton(); zi.setText("+"); zi.setToolTip("Увеличаване (+)"); zi.clicked.connect(lambda: self.canvas.zoom_by(1.25))
+        zo = QToolButton(); zo.setText("−"); zo.setToolTip(tr("Намаляване (−)")); zo.clicked.connect(lambda: self.canvas.zoom_by(1 / 1.25))
+        zi = QToolButton(); zi.setText("+"); zi.setToolTip(tr("Увеличаване (+)")); zi.clicked.connect(lambda: self.canvas.zoom_by(1.25))
         self.zoom_spin = QSpinBox()
         self.zoom_spin.setRange(1, 1600)
         self.zoom_spin.setSuffix(" %")
         self.zoom_spin.setKeyboardTracking(False)
-        self.zoom_spin.setToolTip("Мащаб – въведете стойност и натиснете Enter")
+        self.zoom_spin.setToolTip(tr("Мащаб – въведете стойност и натиснете Enter"))
         self.zoom_spin.valueChanged.connect(self._zoom_spin_changed)
-        fit = QToolButton(); fit.setText("Побери"); fit.setToolTip("Побиране в прозореца (Ctrl+0)"); fit.clicked.connect(self.canvas.fit)
-        one = QToolButton(); one.setText("100%"); one.setToolTip("Реален размер (Ctrl+1)"); one.clicked.connect(lambda: self.canvas.set_zoom(1.0))
+        fit = QToolButton(); fit.setText(tr("Побери")); fit.setToolTip(tr("Побиране в прозореца (Ctrl+0)")); fit.clicked.connect(self.canvas.fit)
+        one = QToolButton(); one.setText("100%"); one.setToolTip(tr("Реален размер (Ctrl+1)")); one.clicked.connect(lambda: self.canvas.set_zoom(1.0))
         for w in (zo, zi, self.zoom_spin, fit, one):
             bottom.addWidget(w)
         bottom.addStretch(1)
@@ -395,9 +523,9 @@ class MainWindow(QMainWindow):
         self.panel.deleteAllRequested.connect(self.delete_all_frames)
 
         # the three areas are dock panels: they can be rearranged, detached and moved to another monitor
-        self.dock_view = PanelDock("Изображение", "dock_view", center, self)
-        self.dock_thumbs = PanelDock("Миниатюри", "dock_thumbs", self.thumbs, self)
-        self.dock_frames = PanelDock("Рамки", "dock_frames", self.panel, self)
+        self.dock_view = PanelDock(tr("Изображение"), "dock_view", center, self)
+        self.dock_thumbs = PanelDock(tr("Миниатюри"), "dock_thumbs", self.thumbs, self)
+        self.dock_frames = PanelDock(tr("Рамки"), "dock_frames", self.panel, self)
         self.docks = [self.dock_view, self.dock_thumbs, self.dock_frames]
         self.setDockOptions(QMainWindow.AnimatedDocks | QMainWindow.AllowNestedDocks | QMainWindow.AllowTabbedDocks)
         self._arrange_docks()
@@ -409,7 +537,7 @@ class MainWindow(QMainWindow):
         self.canvas.rectEditFinished.connect(lambda uid: self._after_edit())
         self.canvas.cursorPos.connect(lambda x, y: self.pos_lbl.setText(f"x: {x}  y: {y}"))
         self.canvas.navigate.connect(self.navigate)
-        self.statusBar().showMessage("Отворете папка със сканове: Файл → Отвори папка… (Ctrl+O)")
+        self.statusBar().showMessage(tr("Отворете папка със сканове: Файл → Отвори папка… (Ctrl+O)"))
 
     def _arrange_docks(self):
         """Standard arrangement: image above the thumbnails, frames on the right."""
@@ -456,82 +584,89 @@ class MainWindow(QMainWindow):
 
     def _build_menus(self):
         mb = self.menuBar()
-        m = mb.addMenu("&Файл")
-        self._act(m, "Отвори папка…", self.open_folder, "Ctrl+O", tip="Зарежда всички сканове от папка")
-        self._act(m, "Отвори файл…", self.open_file, ["Ctrl+Shift+F", "Ctrl+Shift+O"],
-                  tip="Добавя едно или няколко изображения към заредените (Ctrl/Shift+щракване в прозореца)")
-        self.act_subfolders = self._act(m, "Включи подпапките", checkable=True,
-                                        tip="При отваряне на папка се зареждат и сканове от подпапките")
+        m = mb.addMenu(tr("&Файл"))
+        self._act(m, tr("Отвори папка…"), self.open_folder, "Ctrl+O", tip=tr("Зарежда всички сканове от папка"))
+        self._act(m, tr("Отвори файл…"), self.open_file, ["Ctrl+Shift+F", "Ctrl+Shift+O"],
+                  tip=tr("Добавя едно или няколко изображения към заредените (Ctrl/Shift+щракване в прозореца)"))
+        self.act_subfolders = self._act(m, tr("Включи подпапките"), checkable=True,
+                                        tip=tr("При отваряне на папка се зареждат и сканове от подпапките"))
         m.addSeparator()
-        self._act(m, "Отвори проект…", self.open_project, "Ctrl+Shift+P")
-        self._act(m, "Запази проекта", self.save_project, "Ctrl+S")
-        self._act(m, "Запази проекта като…", lambda: self.save_project(True))
-        self._act(m, "Възстанови последната сесия", self.restore_session,
-                  tip="Зарежда партидата и рамките от последното затваряне на програмата")
+        self._act(m, tr("Отвори проект…"), self.open_project, "Ctrl+Shift+P")
+        self._act(m, tr("Запази проекта"), self.save_project, "Ctrl+S")
+        self._act(m, tr("Запази проекта като…"), lambda: self.save_project(True))
+        self._act(m, tr("Възстанови последната сесия"), self.restore_session,
+                  tip=tr("Зарежда партидата и рамките от последното затваряне на програмата"))
         m.addSeparator()
-        self._act(m, "Изход", self.close, "Ctrl+Q" if IS_MAC else "Alt+F4")
+        self._act(m, tr("Изход"), self.close, "Ctrl+Q" if IS_MAC else "Alt+F4")
 
-        m = mb.addMenu("&Редактиране")
-        self.act_undo = self._act(m, "Отмени", self.undo, "Ctrl+Z")
-        self.act_redo = self._act(m, "Повтори", self.redo, ["Ctrl+Y", "Ctrl+Shift+Z"])
+        m = mb.addMenu(tr("&Редактиране"))
+        self.act_undo = self._act(m, tr("Отмени"), self.undo, "Ctrl+Z")
+        self.act_redo = self._act(m, tr("Повтори"), self.redo, ["Ctrl+Y", "Ctrl+Shift+Z"])
         m.addSeparator()
-        self._act(m, "Избери всички изображения", self.thumbs.selectAll, "Ctrl+A")
-        self._act(m, "Избери всички нечетни рамки", lambda: self.select_parity(1),
-                  tip="Избира 1-ва, 3-та, 5-а… миниатюра (напр. всички леви страници)")
-        self._act(m, "Избери всички четни рамки", lambda: self.select_parity(0),
-                  tip="Избира 2-ра, 4-та, 6-а… миниатюра (напр. всички десни страници)")
-        self._act(m, "Приложи рамките на показаното изображение към избраните", self.apply_current_to_selected,
-                  tip="Копира позициите на всички рамки от показаното изображение към всички избрани")
-        self._act(m, "Премахни избраните от партидата", self.remove_selected,
-                  tip="Файловете не се изтриват от диска")
+        self._act(m, tr("Избери всички изображения"), self.thumbs.selectAll, "Ctrl+A")
+        self._act(m, tr("Избери всички нечетни рамки"), lambda: self.select_parity(1),
+                  tip=tr("Избира 1-ва, 3-та, 5-а… миниатюра (напр. всички леви страници)"))
+        self._act(m, tr("Избери всички четни рамки"), lambda: self.select_parity(0),
+                  tip=tr("Избира 2-ра, 4-та, 6-а… миниатюра (напр. всички десни страници)"))
+        self._act(m, tr("Приложи рамките на показаното изображение към избраните"), self.apply_current_to_selected,
+                  tip=tr("Копира позициите на всички рамки от показаното изображение към всички избрани"))
+        self._act(m, tr("Премахни избраните от партидата"), self.remove_selected,
+                  tip=tr("Файловете не се изтриват от диска"))
         m.addSeparator()
-        self._act(m, "Завърти по часовниковата стрелка", lambda: self.rotate_selected(True), "R",
-                  tip="Завърта избраните изображения на 90° надясно заедно с рамките им")
-        self._act(m, "Завърти обратно на часовниковата стрелка", lambda: self.rotate_selected(False), "Shift+R",
-                  tip="Завърта избраните изображения на 90° наляво заедно с рамките им")
+        self._act(m, tr("Завърти по часовниковата стрелка"), lambda: self.rotate_selected(True), "R",
+                  tip=tr("Завърта избраните изображения на 90° надясно заедно с рамките им"))
+        self._act(m, tr("Завърти обратно на часовниковата стрелка"), lambda: self.rotate_selected(False), "Shift+R",
+                  tip=tr("Завърта избраните изображения на 90° наляво заедно с рамките им"))
 
-        m = mb.addMenu("&Рамки")
-        self._act(m, "Добави рамка", self.add_frame, "Ctrl+N")
-        self._act(m, "Добави 2 стандартни рамки", lambda: self.add_standard_frames(2))
-        self._act(m, "Добави 4 стандартни рамки", lambda: self.add_standard_frames(4))
-        self._act(m, "Копирай настройки между рамки…", lambda: self.copy_settings(self.selected_uid))
-        self._act(m, "Изтрий избраната рамка", lambda: self.delete_frame(self.selected_uid))
-        self._act(m, "Изтрий всички рамки", self.delete_all_frames)
+        m = mb.addMenu(tr("&Рамки"))
+        self._act(m, tr("Добави рамка"), self.add_frame, "Ctrl+N")
+        self._act(m, tr("Добави 2 стандартни рамки"), lambda: self.add_standard_frames(2))
+        self._act(m, tr("Добави 4 стандартни рамки"), lambda: self.add_standard_frames(4))
+        self._act(m, tr("Копирай настройки между рамки…"), lambda: self.copy_settings(self.selected_uid))
+        self._act(m, tr("Изтрий избраната рамка"), lambda: self.delete_frame(self.selected_uid))
+        self._act(m, tr("Изтрий всички рамки"), self.delete_all_frames)
         m.addSeparator()
-        self._act(m, "Приложи избраната рамка към избраните изображения",
+        self._act(m, tr("Приложи избраната рамка към избраните изображения"),
                   lambda: self.apply_frame_to_selected(self.selected_uid))
-        self._act(m, "Премахни избраната рамка от избраните изображения",
+        self._act(m, tr("Премахни избраната рамка от избраните изображения"),
                   lambda: self.remove_frame_from_selected(self.selected_uid))
         m.addSeparator()
-        self._act(m, "Запази рамките като шаблон…", self.save_template)
-        self._act(m, "Зареди шаблон с рамки…", self.load_template)
+        self._act(m, tr("Запази рамките като шаблон…"), self.save_template)
+        self._act(m, tr("Зареди шаблон с рамки…"), self.load_template)
 
-        m = mb.addMenu("&Изглед")
-        self._act(m, "Увеличи", lambda: self.canvas.zoom_by(1.25), ["+", "=", "Ctrl++", "Ctrl+="])
-        self._act(m, "Намали", lambda: self.canvas.zoom_by(1 / 1.25), ["-", "Ctrl+-"])
-        self._act(m, "Побери в прозореца", self.canvas.fit, "Ctrl+0")
-        self._act(m, "Реален размер (100%)", lambda: self.canvas.set_zoom(1.0), "Ctrl+1")
+        m = mb.addMenu(tr("&Изглед"))
+        self._act(m, tr("Увеличи"), lambda: self.canvas.zoom_by(1.25), ["+", "=", "Ctrl++", "Ctrl+="])
+        self._act(m, tr("Намали"), lambda: self.canvas.zoom_by(1 / 1.25), ["-", "Ctrl+-"])
+        self._act(m, tr("Побери в прозореца"), self.canvas.fit, "Ctrl+0")
+        self._act(m, tr("Реален размер (100%)"), lambda: self.canvas.set_zoom(1.0), "Ctrl+1")
         m.addSeparator()
-        self._act(m, "Следващо изображение", lambda: self.navigate(1), "PgDown")
-        self._act(m, "Предишно изображение", lambda: self.navigate(-1), "PgUp")
+        self._act(m, tr("Следващо изображение"), lambda: self.navigate(1), "PgDown")
+        self._act(m, tr("Предишно изображение"), lambda: self.navigate(-1), "PgUp")
         m.addSeparator()
-        sub = m.addMenu("Панели")
+        sub = m.addMenu(tr("Панели"))
         for d in self.docks:
             sub.addAction(d.toggleViewAction())
-        self._act(m, "Стандартна подредба на панелите", self.reset_layout,
-                  tip="Връща трите панела на местата им в главния прозорец")
+        self._act(m, tr("Стандартна подредба на панелите"), self.reset_layout,
+                  tip=tr("Връща трите панела на местата им в главния прозорец"))
 
-        m = mb.addMenu("&Обработка")
-        self.act_start = self._act(m, "Старт – всички изображения", lambda: self.start_batch(False), "F5")
-        self.act_start_sel = self._act(m, "Старт – само избраните", lambda: self.start_batch(True), "Shift+F5")
+        m = mb.addMenu(tr("&Обработка"))
+        self.act_start = self._act(m, tr("Старт – всички изображения"), lambda: self.start_batch(False), "F5")
+        self.act_start_sel = self._act(m, tr("Старт – само избраните"), lambda: self.start_batch(True), "Shift+F5")
         m.addSeparator()
-        self._act(m, "Настройки…", self.settings_dialog)
-        self._act(m, "Отвори папката с дневници", lambda: QDesktopServices.openUrl(
+        self._act(m, tr("Настройки…"), self.settings_dialog)
+        self._act(m, tr("Отвори папката с дневници"), lambda: QDesktopServices.openUrl(
             QUrl.fromLocalFile(os.path.join(data_dir(), "logs"))))
 
-        m = mb.addMenu("&Помощ")
-        self._act(m, "Ръководство", self.show_help, "F1")
-        self._act(m, "Относно", self.show_about)
+        m = mb.addMenu("Език / &Language")
+        grp = QActionGroup(self)
+        for code, label in i18n.LANGUAGES:
+            a = self._act(m, label, lambda _=False, c=code: self.set_language(c), checkable=True)
+            a.setChecked(code == i18n.language())
+            grp.addAction(a)
+
+        m = mb.addMenu(tr("&Помощ"))
+        self._act(m, tr("Ръководство"), self.show_help, "F1")
+        self._act(m, tr("Относно"), self.show_about)
 
     # ------------------------------------------------------------------ settings / session
     def _load_settings(self):
@@ -589,7 +724,7 @@ class MainWindow(QMainWindow):
             except OSError:
                 pass
         if self.dirty and self.project.images and self.project_path:
-            r = QMessageBox.question(self, APP_NAME, "Проектът има незапазени промени. Да се запази ли?",
+            r = QMessageBox.question(self, app_title(), tr("Проектът има незапазени промени. Да се запази ли?"),
                                      QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel)
             if r == QMessageBox.Cancel:
                 ev.ignore()
@@ -601,7 +736,7 @@ class MainWindow(QMainWindow):
     def _update_title(self):
         name = os.path.basename(self.project_path) if self.project_path else (
             os.path.basename(self.project.source_root) if self.project.source_root else "")
-        self.setWindowTitle(f"{APP_NAME} – {name}{' *' if self.dirty else ''}" if name else APP_NAME)
+        self.setWindowTitle(f"{app_title()} – {name}{' *' if self.dirty else ''}" if name else app_title())
 
     def _mark_dirty(self):
         if not self.dirty:
@@ -611,7 +746,7 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------ loading images
     def open_folder(self, folder=None):
         if not folder:
-            folder = QFileDialog.getExistingDirectory(self, "Папка със сканове", self.settings.get("last_folder", ""))
+            folder = QFileDialog.getExistingDirectory(self, tr("Папка със сканове"), self.settings.get("last_folder", ""))
         if not folder:
             return
         folder = os.path.normpath(folder)
@@ -622,14 +757,14 @@ class MainWindow(QMainWindow):
         finally:
             QApplication.restoreOverrideCursor()
         if not paths:
-            QMessageBox.information(self, APP_NAME, "В избраната папка няма изображения (.tif, .jpg, .png).")
+            QMessageBox.information(self, app_title(), tr("В избраната папка няма изображения (.tif, .jpg, .png)."))
             return
         self._load_batch(paths, folder, self.act_subfolders.isChecked())
-        self.statusBar().showMessage(f"Заредени {len(paths)} изображения от {folder}", 8000)
+        self.statusBar().showMessage(tr("Заредени {n} изображения от {folder}").format(n=len(paths), folder=folder), 8000)
 
     def open_file(self):
-        files, _ = QFileDialog.getOpenFileNames(self, "Отваряне на файлове", self.settings.get("last_folder", ""),
-                                                IMAGE_FILTER)
+        files, _ = QFileDialog.getOpenFileNames(self, tr("Отваряне на файлове"), self.settings.get("last_folder", ""),
+                                                image_filter())
         if not files:
             return
         # same order as when a whole folder is opened, regardless of the click order in the dialog
@@ -656,14 +791,14 @@ class MainWindow(QMainWindow):
                 self._update_actions()
         skipped = len(paths) - len(added)
         if not added:
-            msg = "Избраните файлове вече са заредени."
+            msg = tr("Избраните файлове вече са заредени.")
         elif len(added) == 1:
-            msg = f"Добавен файл: {added[0]}"
+            msg = tr("Добавен файл: {path}").format(path=added[0])
         else:
-            msg = f"Добавени {len(added)} файла от {folder}"
+            msg = tr("Добавени {n} файла от {folder}").format(n=len(added), folder=folder)
         if added and skipped:
-            msg += " (1 вече беше зареден)" if skipped == 1 else f" ({skipped} вече бяха заредени)"
-        self.statusBar().showMessage(f"{msg} · общо {len(self.project.images)}", 8000)
+            msg += tr(" (1 вече беше зареден)") if skipped == 1 else tr(" ({n} вече бяха заредени)").format(n=skipped)
+        self.statusBar().showMessage(tr("{msg} · общо {n}").format(msg=msg, n=len(self.project.images)), 8000)
 
     def _load_batch(self, paths, folder, include_subfolders):
         """Replace the batch with the given images; the current frames carry over."""
@@ -743,9 +878,10 @@ class MainWindow(QMainWindow):
         n_all = len(self.project.images)
         if self.current:
             w, h = self.current.size
-            self.info_lbl.setText(f"<b>{self.current.name}</b> ({w}×{h})  ·  избрани: {len(sel)} от {n_all}")
+            self.info_lbl.setText(tr("<b>{name}</b> ({w}×{h})  ·  избрани: {sel} от {total}").format(
+                name=self.current.name, w=w, h=h, sel=len(sel), total=n_all))
         else:
-            self.info_lbl.setText(f"Изображения в партидата: {n_all}" if n_all else "")
+            self.info_lbl.setText(tr("Изображения в партидата: {n}").format(n=n_all) if n_all else "")
 
     def _show_entry(self, e: ImageEntry | None):
         self.current = e
@@ -753,8 +889,8 @@ class MainWindow(QMainWindow):
         if e is None:
             self.canvas.set_image(None, (0, 0))
             self.canvas.set_frames([], {})
-            self.canvas.set_message("Няма избрано изображение" if self.project.images else
-                                    "Файл → Отвори папка… (Ctrl+O)")
+            self.canvas.set_message(tr("Няма избрано изображение") if self.project.images else
+                                    tr("Файл → Отвори папка… (Ctrl+O)"))
             self._sync_panel_rects()
             return
         self._sync_canvas_frames()
@@ -769,7 +905,7 @@ class MainWindow(QMainWindow):
         pm = self.thumbs.rotated_pixmap(e.path, e.rotation)
         if pm is not None and e.size[0] > 0:
             self.canvas.set_image(pm.toImage(), e.size)   # blurry placeholder while loading
-        self.canvas.set_message("Зареждане…")
+        self.canvas.set_message(tr("Зареждане…"))
         self._preview_req += 1
         self._preview_rot[self._preview_req] = e.rotation
         self._preview_pool.clear()
@@ -779,7 +915,7 @@ class MainWindow(QMainWindow):
         rotation = self._preview_rot.pop(req, 0)
         if qimg is None:
             if self.current and self.current.path == path:
-                self.canvas.set_message(f"Грешка при зареждане:\n{size}")
+                self.canvas.set_message(tr("Грешка при зареждане:\n{err}").format(err=size))
             return
         self.preview_cache[(path, rotation)] = qimg
         while len(self.preview_cache) > 3:
@@ -875,8 +1011,8 @@ class MainWindow(QMainWindow):
                 row = self.project.images.index(e)
                 if 0 <= row < self.thumbs.count():
                     self.thumbs.scrollToItem(self.thumbs.item(row))
-                self.statusBar().showMessage(f"Показано е {e.name} – първото избрано изображение с „"
-                                             f"{self.project.frame(uid).name}“", 5000)
+                self.statusBar().showMessage(tr("Показано е {name} – първото избрано изображение с „{frame}“").format(
+                    name=e.name, frame=self.project.frame(uid).name), 5000)
         self.canvas.set_selected(uid)
 
     def _targets(self):
@@ -939,13 +1075,14 @@ class MainWindow(QMainWindow):
         rows = [i for i in range(self.thumbs.count()) if uid in self.thumbs.item(i).data(ROLE_ENTRY).rects]
         self._select_rows(rows)
         self.canvas.set_selected(uid)
-        self.statusBar().showMessage(f"Избрани са {len(rows)} изображения с „{f.name}“", 5000)
+        self.statusBar().showMessage(tr("Избрани са {n} изображения с „{frame}“").format(n=len(rows), frame=f.name), 5000)
 
     def select_parity(self, odd: int):
         """Select every odd (1, 3, 5…) or even (2, 4, 6…) thumbnail."""
         rows = [i for i in range(self.thumbs.count()) if (i + 1) % 2 == odd]
         self._select_rows(rows)
-        self.statusBar().showMessage(f"Избрани са {len(rows)} {'нечетни' if odd else 'четни'} изображения", 5000)
+        msg = tr("Избрани са {n} нечетни изображения") if odd else tr("Избрани са {n} четни изображения")
+        self.statusBar().showMessage(msg.format(n=len(rows)), 5000)
 
     def _select_rows(self, rows):
         """Replace the thumbnail selection by the given rows in one step."""
@@ -973,13 +1110,15 @@ class MainWindow(QMainWindow):
         self.project.set_deskew(entries, f, on)
         self._sync_panel_rects()
         self._after_edit()
-        state = "включено" if on else "изключено"
         if entries:
-            self.statusBar().showMessage(
-                f"Изправянето за „{f.name}“ е {state} за {len(entries)} избрани изображения "
-                "(останалите изображения не се променят)", 6000)
+            msg = (tr("Изправянето за „{frame}“ е включено за {n} избрани изображения "
+                      "(останалите изображения не се променят)") if on else
+                   tr("Изправянето за „{frame}“ е изключено за {n} избрани изображения "
+                      "(останалите изображения не се променят)"))
+            self.statusBar().showMessage(msg.format(frame=f.name, n=len(entries)), 6000)
         else:
-            self.statusBar().showMessage(f"Изправянето за „{f.name}“ е {state}", 5000)
+            msg = tr("Изправянето за „{frame}“ е включено") if on else tr("Изправянето за „{frame}“ е изключено")
+            self.statusBar().showMessage(msg.format(frame=f.name), 5000)
 
     def add_frame(self):
         size = self.current.size if self.current else (0, 0)
@@ -1003,16 +1142,18 @@ class MainWindow(QMainWindow):
         self._mark_dirty()
         if self.project.images:
             self.statusBar().showMessage(
-                f"„{f.name}“ е добавена към {len(targets)} от {len(self.project.images)} изображения", 6000)
+                tr("„{frame}“ е добавена към {n} от {total} изображения").format(
+                    frame=f.name, n=len(targets), total=len(self.project.images)), 6000)
 
     def add_standard_frames(self, count=4):
         if self.project.frames:
-            r = QMessageBox.question(self, APP_NAME, f"Да се заменят ли текущите рамки с {count} стандартни рамки?")
+            r = QMessageBox.question(self, app_title(),
+                                     tr("Да се заменят ли текущите рамки с {n} стандартни рамки?").format(n=count))
             if r != QMessageBox.Yes:
                 return
             self._clear_frames()
-        names = (["Ляво", "Дясно"] if count == 2 else
-                 ["Ляво – архив", "Дясно – архив", "Ляво – OCR", "Дясно – OCR"])
+        names = ([tr("Ляво"), tr("Дясно")] if count == 2 else
+                 [tr("Ляво – архив"), tr("Дясно – архив"), tr("Ляво – OCR"), tr("Дясно – OCR")])
         for i in range(count):
             self.add_frame()
             f = self.project.frames[-1]
@@ -1034,15 +1175,16 @@ class MainWindow(QMainWindow):
         if not self.project.frames:
             return
         n = len(self.project.frames)
-        if QMessageBox.question(self, APP_NAME, f"Да се изтрият ли всички рамки ({n})?\n"
-                                "Рамките се премахват от всички изображения.") != QMessageBox.Yes:
+        if QMessageBox.question(self, app_title(), tr("Да се изтрият ли всички рамки ({n})?\n"
+                                                  "Рамките се премахват от всички изображения.").format(n=n)
+                                ) != QMessageBox.Yes:
             return
         self._clear_frames()
         self._sync_canvas_frames()
         self.thumbs.refresh()
         self._mark_dirty()
         self._update_actions()
-        self.statusBar().showMessage(f"Изтрити рамки: {n}", 5000)
+        self.statusBar().showMessage(tr("Изтрити рамки: {n}").format(n=n), 5000)
 
     def apply_frame_to_selected(self, uid):
         f = self.project.frame(uid)
@@ -1058,7 +1200,8 @@ class MainWindow(QMainWindow):
         self._sync_canvas_frames()
         self._sync_panel_rects()
         self._after_edit()
-        self.statusBar().showMessage(f"„{f.name}“ е приложена към {len(targets)} избрани изображения", 5000)
+        self.statusBar().showMessage(tr("„{frame}“ е приложена към {n} избрани изображения").format(
+            frame=f.name, n=len(targets)), 5000)
 
     def remove_frame_from_selected(self, uid):
         f = self.project.frame(uid)
@@ -1072,14 +1215,14 @@ class MainWindow(QMainWindow):
         self._sync_canvas_frames()
         self._sync_panel_rects()
         self._after_edit()
-        self.statusBar().showMessage(f"„{f.name}“ е премахната от {len(targets)} избрани изображения "
-                                     "(рамката остава за останалите)", 6000)
+        self.statusBar().showMessage(tr("„{frame}“ е премахната от {n} избрани изображения "
+                                        "(рамката остава за останалите)").format(frame=f.name, n=len(targets)), 6000)
 
     def delete_frame(self, uid):
         f = self.project.frame(uid) if uid else None
         if not f:
             return
-        if QMessageBox.question(self, APP_NAME, f"Да се изтрие ли „{f.name}“?") != QMessageBox.Yes:
+        if QMessageBox.question(self, app_title(), tr("Да се изтрие ли „{frame}“?").format(frame=f.name)) != QMessageBox.Yes:
             return
         self.project.frames.remove(f)
         for e in self.project.images:
@@ -1094,7 +1237,7 @@ class MainWindow(QMainWindow):
 
     def copy_settings(self, src_uid=None):
         if len(self.project.frames) < 2:
-            QMessageBox.information(self, APP_NAME, "Нужни са поне две рамки, за да се копират настройки.")
+            QMessageBox.information(self, app_title(), tr("Нужни са поне две рамки, за да се копират настройки."))
             return
         dlg = CopySettingsDialog(self.project.frames, src_uid, self)
         if dlg.exec() != QDialog.Accepted:
@@ -1152,12 +1295,12 @@ class MainWindow(QMainWindow):
         self._sync_canvas_frames()
         self._sync_panel_rects()
         self._after_edit()
-        names = ", ".join(f"„{f.name}“" for f in dsts)
-        msg = f"Настройките на „{src.name}“ са копирани в {names}"
+        names = ", ".join(tr("„{frame}“").format(frame=f.name) for f in dsts)
+        msg = tr("Настройките на „{src}“ са копирани в {names}").format(src=src.name, names=names)
         if n_imgs:
-            msg += f" (размери {ref_size[0]}×{ref_size[1]} – за {n_imgs} избрани изображения)"
+            msg += tr(" (размери {w}×{h} – за {n} избрани изображения)").format(w=ref_size[0], h=ref_size[1], n=n_imgs)
         elif "size" in groups:
-            msg += " (размерите не са променени – целевите рамки не са приложени към избраните изображения)"
+            msg += tr(" (размерите не са променени – целевите рамки не са приложени към избраните изображения)")
         self.statusBar().showMessage(msg, 8000)
 
     def apply_current_to_selected(self):
@@ -1175,27 +1318,27 @@ class MainWindow(QMainWindow):
         self._sync_canvas_frames()
         self._sync_panel_rects()
         self._after_edit()
-        self.statusBar().showMessage(f"Рамките са приложени към {len(self._targets())} изображения", 5000)
+        self.statusBar().showMessage(tr("Рамките са приложени към {n} изображения").format(n=len(self._targets())), 5000)
 
     def save_template(self):
         if not self.project.frames:
-            QMessageBox.information(self, APP_NAME, "Няма рамки за запазване.")
+            QMessageBox.information(self, app_title(), tr("Няма рамки за запазване."))
             return
-        p, _ = QFileDialog.getSaveFileName(self, "Запазване на шаблон", os.path.join(data_dir(), "шаблон.json"),
-                                           "Шаблон с рамки (*.json)")
+        p, _ = QFileDialog.getSaveFileName(self, tr("Запазване на шаблон"), os.path.join(data_dir(), tr("шаблон.json")),
+                                           tr("Шаблон с рамки") + " (*.json)")
         if p:
             with open(p, "w", encoding="utf-8") as fh:
                 json.dump({"app": APP_NAME, "frames": self.project.frames_to_list()}, fh, ensure_ascii=False, indent=1)
 
     def load_template(self):
-        p, _ = QFileDialog.getOpenFileName(self, "Зареждане на шаблон", data_dir(), "Шаблон с рамки (*.json)")
+        p, _ = QFileDialog.getOpenFileName(self, tr("Зареждане на шаблон"), data_dir(), tr("Шаблон с рамки") + " (*.json)")
         if not p:
             return
         try:
             with open(p, "r", encoding="utf-8") as fh:
                 frames = [FrameDef.from_dict(d) for d in json.load(fh)["frames"]]
         except Exception as e:  # noqa: BLE001
-            QMessageBox.warning(self, APP_NAME, f"Неуспешно зареждане на шаблона:\n{e}")
+            QMessageBox.warning(self, app_title(), tr("Неуспешно зареждане на шаблона:\n{err}").format(err=e))
             return
         self._push_undo()
         self.project.frames = frames
@@ -1266,7 +1409,7 @@ class MainWindow(QMainWindow):
         self._mark_dirty()
         self._update_info()
         self._update_actions()
-        self.statusBar().showMessage(f"Премахнати от партидата: {len(sel)} (файловете не са изтрити)", 6000)
+        self.statusBar().showMessage(tr("Премахнати от партидата: {n} (файловете не са изтрити)").format(n=len(sel)), 6000)
 
     def rotate_selected(self, clockwise: bool):
         """Turn the selected scans (or the shown one) by 90 degrees together with their frames."""
@@ -1288,23 +1431,24 @@ class MainWindow(QMainWindow):
         self.thumbs.refresh()
         self._mark_dirty()
         self._update_info()
-        way = "по часовниковата стрелка" if clockwise else "обратно на часовниковата стрелка"
-        self.statusBar().showMessage(f"Завъртени {way}: {len(targets)} изображения", 5000)
+        msg = (tr("Завъртени по часовниковата стрелка: {n} изображения") if clockwise else
+               tr("Завъртени обратно на часовниковата стрелка: {n} изображения"))
+        self.statusBar().showMessage(msg.format(n=len(targets)), 5000)
 
     def _thumb_menu(self, gpos):
         if not self.thumbs.selectedItems():
             return
         m = QMenu(self)
         n = len(self.thumbs.selectedItems())
-        a_cw = m.addAction(f"Завърти по часовниковата стрелка ({n})\tR")
-        a_ccw = m.addAction(f"Завърти обратно на часовниковата стрелка ({n})\tShift+R")
+        a_cw = m.addAction(tr("Завърти по часовниковата стрелка ({n})").format(n=n) + "\tR")
+        a_ccw = m.addAction(tr("Завърти обратно на часовниковата стрелка ({n})").format(n=n) + "\tShift+R")
         a_cw.triggered.connect(lambda: self.rotate_selected(True))
         a_ccw.triggered.connect(lambda: self.rotate_selected(False))
         m.addSeparator()
-        a_rm = m.addAction(f"Премахни от партидата ({n})")
-        a_apply = m.addAction("Приложи рамките на показаното изображение към избраните")
+        a_rm = m.addAction(tr("Премахни от партидата ({n})").format(n=n))
+        a_apply = m.addAction(tr("Приложи рамките на показаното изображение към избраните"))
         m.addSeparator()
-        a_open = m.addAction("Покажи файла във Finder" if IS_MAC else "Покажи файла в Explorer")
+        a_open = m.addAction(tr("Покажи файла във Finder") if IS_MAC else tr("Покажи файла в Explorer"))
         act = m.exec(gpos)
         if act == a_rm:
             self.remove_selected()
@@ -1329,8 +1473,8 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------------ project files
     def open_project(self):
-        p, _ = QFileDialog.getOpenFileName(self, "Отваряне на проект", self.settings.get("last_project_dir", ""),
-                                           PROJECT_OPEN_FILTER)
+        p, _ = QFileDialog.getOpenFileName(self, tr("Отваряне на проект"), self.settings.get("last_project_dir", ""),
+                                           project_filter(open_old=True))
         if p:
             self._load_project_file(p, p)
 
@@ -1339,7 +1483,7 @@ class MainWindow(QMainWindow):
         if not os.path.exists(p):          # session saved before the program was renamed
             p = os.path.splitext(p)[0] + LEGACY_PROJECT_EXT
         if not os.path.exists(p):
-            QMessageBox.information(self, APP_NAME, "Няма запазена предишна сесия.")
+            QMessageBox.information(self, app_title(), tr("Няма запазена предишна сесия."))
             return
         self._load_project_file(p, None)
 
@@ -1347,12 +1491,12 @@ class MainWindow(QMainWindow):
         try:
             proj = Project.load(p)
         except Exception as e:  # noqa: BLE001
-            QMessageBox.warning(self, APP_NAME, f"Неуспешно отваряне:\n{e}")
+            QMessageBox.warning(self, app_title(), tr("Неуспешно отваряне:\n{err}").format(err=e))
             return
         missing = [e.path for e in proj.images if not os.path.exists(e.path)]
         if missing:
-            QMessageBox.warning(self, APP_NAME, f"{len(missing)} файла от проекта липсват и са пропуснати.\n"
-                                                f"Напр.: {missing[0]}")
+            QMessageBox.warning(self, app_title(), tr("{n} файла от проекта липсват и са пропуснати.\n"
+                                                   "Напр.: {path}").format(n=len(missing), path=missing[0]))
             proj.images = [e for e in proj.images if os.path.exists(e.path)]
         if as_path:
             self.settings.set("last_project_dir", os.path.dirname(as_path))
@@ -1364,20 +1508,20 @@ class MainWindow(QMainWindow):
         p = self.project_path
         if save_as or not p:
             start = os.path.join(self.settings.get("last_project_dir", self.project.source_root or ""),
-                                 (os.path.basename(self.project.source_root) or "проект") + PROJECT_EXT)
-            p, _ = QFileDialog.getSaveFileName(self, "Запазване на проект", start, PROJECT_FILTER)
+                                 (os.path.basename(self.project.source_root) or tr("проект")) + PROJECT_EXT)
+            p, _ = QFileDialog.getSaveFileName(self, tr("Запазване на проект"), start, project_filter())
             if not p:
                 return
         try:
             self.project.save(p)
         except OSError as e:
-            QMessageBox.warning(self, APP_NAME, f"Неуспешен запис:\n{e}")
+            QMessageBox.warning(self, app_title(), tr("Неуспешен запис:\n{err}").format(err=e))
             return
         self.project_path = p
         self.settings.set("last_project_dir", os.path.dirname(p))
         self.dirty = False
         self._update_title()
-        self.statusBar().showMessage(f"Проектът е запазен: {p}", 5000)
+        self.statusBar().showMessage(tr("Проектът е запазен: {path}").format(path=p), 5000)
 
     # ------------------------------------------------------------------ drag & drop
     def dragEnterEvent(self, ev):
@@ -1399,11 +1543,11 @@ class MainWindow(QMainWindow):
             return
         frames = [f for f in self.project.frames if f.enabled]
         if not frames:
-            QMessageBox.warning(self, APP_NAME, "Няма активни рамки. Добавете рамка с бутона „＋ Рамка“.")
+            QMessageBox.warning(self, app_title(), tr("Няма активни рамки. Добавете рамка с бутона „＋ Рамка“."))
             return
         no_dir = [f.name for f in frames if not f.out_dir]
         if no_dir:
-            QMessageBox.warning(self, APP_NAME, "Не е избрана изходна папка за:\n• " + "\n• ".join(no_dir))
+            QMessageBox.warning(self, app_title(), tr("Не е избрана изходна папка за:\n• ") + "\n• ".join(no_dir))
             return
         entries = self.selected_entries() if only_selected else list(self.project.images)
         positions = self.project.positions()
@@ -1437,32 +1581,33 @@ class MainWindow(QMainWindow):
             else:
                 no_frames += 1
         if not tasks:
-            QMessageBox.warning(self, APP_NAME, "Към избраните изображения не е приложена нито една активна рамка.")
+            QMessageBox.warning(self, app_title(), tr("Към избраните изображения не е приложена нито една активна рамка."))
             return
         if no_frames:
-            if QMessageBox.question(self, APP_NAME,
-                                    f"{no_frames} изображения нямат нито една активна рамка и ще бъдат пропуснати.\n"
-                                    "Да продължи ли обработката?") != QMessageBox.Yes:
+            if QMessageBox.question(self, app_title(),
+                                    tr("{n} изображения нямат нито една активна рамка и ще бъдат пропуснати.\n"
+                                       "Да продължи ли обработката?").format(n=no_frames)) != QMessageBox.Yes:
                 return
         if src_clash:
-            QMessageBox.critical(self, APP_NAME, "Файл за запис съвпада с оригинален скан – това би го презаписало!\n"
-                                 f"{src_clash[0]}\nПроменете изходната папка или шаблона за име.")
+            QMessageBox.critical(self, app_title(), tr("Файл за запис съвпада с оригинален скан – това би го презаписало!\n{path}\n"
+                                                    "Променете изходната папка или шаблона за име.").format(path=src_clash[0]))
             return
         if dups:
             op, a, b = dups[0]
-            QMessageBox.critical(self, APP_NAME,
-                                 f"Шаблоните за име дават еднакви имена на файлове ({len(dups)} случая), напр.:\n{op}\n"
-                                 f"(рамки „{a}“ и „{b}“).\nДобавете различен суфикс (напр. -l / -r) или различна папка.")
+            QMessageBox.critical(self, app_title(),
+                                 tr("Шаблоните за име дават еднакви имена на файлове ({n} случая), напр.:\n{path}\n"
+                                    "(рамки „{a}“ и „{b}“).\nДобавете различен суфикс (напр. -l / -r) или различна папка."
+                                    ).format(n=len(dups), path=op, a=a, b=b))
             return
         skip = False
         if existing:
             mb = QMessageBox(self)
-            mb.setWindowTitle(APP_NAME)
+            mb.setWindowTitle(app_title())
             mb.setIcon(QMessageBox.Question)
-            mb.setText(f"{existing} от файловете за запис вече съществуват в изходните папки.")
-            b_over = mb.addButton("Презапиши", QMessageBox.AcceptRole)
-            b_skip = mb.addButton("Пропусни съществуващите", QMessageBox.AcceptRole)
-            mb.addButton("Отказ", QMessageBox.RejectRole)
+            mb.setText(tr("{n} от файловете за запис вече съществуват в изходните папки.").format(n=existing))
+            b_over = mb.addButton(tr("Презапиши"), QMessageBox.AcceptRole)
+            b_skip = mb.addButton(tr("Пропусни съществуващите"), QMessageBox.AcceptRole)
+            mb.addButton(tr("Отказ"), QMessageBox.RejectRole)
             mb.exec()
             if mb.clickedButton() not in (b_over, b_skip):
                 return
@@ -1474,19 +1619,19 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------ dialogs
     def settings_dialog(self):
         d = QDialog(self)
-        d.setWindowTitle("Настройки")
+        d.setWindowTitle(tr("Настройки"))
         form = QFormLayout(d)
-        per = QCheckBox("Броячът започва отначало за всяка папка")
-        per.setToolTip("При заредени подпапки: броячът на всяка рамка започва от своята начална стойност\n"
-                       "във всяка папка. Началната стойност се задава в рамката („Брояч от“).")
+        per = QCheckBox(tr("Броячът започва отначало за всяка папка"))
+        per.setToolTip(tr("При заредени подпапки: броячът на всяка рамка започва от своята начална стойност\n"
+                          "във всяка папка. Началната стойност се задава в рамката („Брояч от“)."))
         per.setChecked(self.project.counter_per_folder)
         workers = QSpinBox(); workers.setRange(1, max(1, os.cpu_count() or 4))
         workers.setValue(int(self.settings.get("workers", 2)))
-        workers.setToolTip("Брой изображения, обработвани едновременно. За мрежови дискове 1–2 е достатъчно.")
-        form.addRow("Брояч (%c):", per)
-        form.addRow("Паралелна обработка (нишки):", workers)
+        workers.setToolTip(tr("Брой изображения, обработвани едновременно. За мрежови дискове 1–2 е достатъчно."))
+        form.addRow(tr("Брояч (%c):"), per)
+        form.addRow(tr("Паралелна обработка (нишки):"), workers)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        bb.button(QDialogButtonBox.Cancel).setText("Отказ")
+        bb.button(QDialogButtonBox.Cancel).setText(tr("Отказ"))
         bb.accepted.connect(d.accept); bb.rejected.connect(d.reject)
         form.addRow(bb)
         if d.exec() == QDialog.Accepted:
@@ -1501,7 +1646,7 @@ class MainWindow(QMainWindow):
         if not f or not self.current:
             return
         if self.project.rect_for(self.current, f) is None:
-            QMessageBox.information(self, APP_NAME, f"„{f.name}“ не е приложена към показаното изображение.")
+            QMessageBox.information(self, app_title(), tr("„{frame}“ не е приложена към показаното изображение.").format(frame=f.name))
             return
         f = self.project.frame_for(self.current, f)
         QApplication.setOverrideCursor(Qt.WaitCursor)
@@ -1512,15 +1657,16 @@ class MainWindow(QMainWindow):
             qimg = np_to_qimage(arr if arr.dtype != bool else arr.astype("uint8") * 255)
         except Exception as e:  # noqa: BLE001
             QApplication.restoreOverrideCursor()
-            QMessageBox.warning(self, APP_NAME, f"Грешка: {e}")
+            QMessageBox.warning(self, app_title(), tr("Грешка: {err}").format(err=e))
             return
         QApplication.restoreOverrideCursor()
         d = QDialog(self)
-        d.setWindowTitle(f"Преглед – {f.name}")
+        d.setWindowTitle(tr("Преглед – {frame}").format(frame=f.name))
         lay = QVBoxLayout(d)
         txt = f"{self.current.name} → {os.path.basename(self._example_name(f))}  ·  {arr.shape[1]}×{arr.shape[0]} px"
         if f.deskew:
-            txt += f"  ·  изправяне: {angle:+.2f}°" if angle else "  ·  изправяне: не е нужно"
+            txt += (tr("  ·  изправяне: {angle}°").format(angle=f"{angle:+.2f}") if angle
+                    else tr("  ·  изправяне: не е нужно"))
         lay.addWidget(QLabel(txt))
         sa = QScrollArea()
         lbl = QLabel()
@@ -1536,26 +1682,59 @@ class MainWindow(QMainWindow):
 
     def show_help(self):
         d = QDialog(self)
-        d.setWindowTitle(f"Ръководство – {APP_NAME}")
+        d.setWindowTitle(tr("Ръководство – {app}").format(app=app_title()))
         d.resize(760, 720)
         lay = QVBoxLayout(d)
         tb = QTextBrowser()
         tb.setOpenExternalLinks(True)
-        tb.setHtml(HELP_HTML)
+        tb.setHtml(HELP_HTML_EN if i18n.language() == "en" else HELP_HTML)
         lay.addWidget(tb)
         bb = QDialogButtonBox(QDialogButtonBox.Close)
-        bb.button(QDialogButtonBox.Close).setText("Затвори")
+        bb.button(QDialogButtonBox.Close).setText(tr("Затвори"))
         bb.rejected.connect(d.reject)
         lay.addWidget(bb)
         d.exec()
 
     def show_about(self):
-        QMessageBox.about(self, f"Относно {APP_NAME}",
-                          f"<h3>{APP_NAME} {__version__}</h3>"
-                          "<p>Пакетно разделяне и запис на сканирани изображения.</p>"
-                          "<p>Дигитализационен център на Народна библиотека „Иван Вазов“ – Пловдив</p>"
-                          f"<p>Създател: <b>{AUTHOR}</b></p>"
-                          f"<p>Лиценз: MIT – <a href=\"{LICENSE_URL}\">официално обяснение на правата</a></p>")
+        QMessageBox.about(self, tr("Относно {app}").format(app=app_title()),
+                          f"<h3>{app_title()} {__version__}</h3>"
+                          f"<p>{tr('Пакетно разделяне и запис на сканирани изображения.')}</p>"
+                          f"<p>{tr('Дигитализационен център на Народна библиотека „Иван Вазов“ – Пловдив')}</p>"
+                          "<p>" + tr("Създател: <b>{author}</b>").format(author=tr(AUTHOR)) + "</p>"
+                          "<p>" + tr("Лиценз: MIT – <a href=\"{url}\">официално обяснение на правата</a>").format(
+                              url=LICENSE_URL) + "</p>")
+
+    def set_language(self, code):
+        """Save the interface language; it is applied when the program starts again."""
+        self.settings.set("language", code)
+        self.settings.save()
+        if code == i18n.language():      # already shown in this language
+            return
+        # asked in the newly chosen language, so the user can read it
+        msg = i18n.EN.get(RESTART_QUESTION, RESTART_QUESTION) if code == "en" else RESTART_QUESTION
+        if QMessageBox.question(self, app_title(), msg) != QMessageBox.Yes:
+            return
+        if not self.close():             # e.g. "unsaved changes" -> Cancel
+            return
+        args = sys.argv[1:] if getattr(sys, "frozen", False) else [os.path.abspath(sys.argv[0])] + sys.argv[1:]
+        args = [a for a in args if a != RESTORE_ARG]
+        if self.project.images:          # reopen the same work
+            args = [a for a in args if not os.path.isdir(a) and not a.lower().endswith(PROJECT_EXTS)]
+            args.append(self.project_path if self.project_path else RESTORE_ARG)   # session saved on close
+        QProcess.startDetached(sys.executable, args)
+
+
+RESTORE_ARG = "--restore-session"    # used when the program restarts itself after a language change
+
+
+def install_qt_translation(app, lang):
+    """Qt's own texts (standard buttons such as Yes / No / Cancel, context menus) in the chosen language."""
+    tr_ = QTranslator(app)
+    for d in (QLibraryInfo.path(QLibraryInfo.TranslationsPath), resource("translations")):
+        if d and tr_.load(QLocale(lang), "qtbase", "_", d):
+            app.installTranslator(tr_)
+            return tr_
+    return None
 
 
 def main():
@@ -1563,10 +1742,17 @@ def main():
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setStyle(QStyleFactory.create("Fusion"))
+    lang = i18n.set_language(Settings().get("language", i18n.DEFAULT))
+    app._qt_translator = install_qt_translation(app, lang)
     w = MainWindow()
     w.show()
-    if len(sys.argv) > 1:
-        a = sys.argv[1]
+    args = sys.argv[1:]
+    if RESTORE_ARG in args:
+        args.remove(RESTORE_ARG)
+        if not args:
+            w.restore_session()
+    if args:
+        a = args[0]
         if os.path.isdir(a):
             w.open_folder(a)
         elif a.lower().endswith(PROJECT_EXTS) and os.path.exists(a):

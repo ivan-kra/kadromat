@@ -9,6 +9,8 @@ import re
 import uuid
 from dataclasses import asdict, dataclass, field
 
+from .i18n import tr
+
 FRAME_COLORS = ["#e3262b", "#1fbf3a", "#3b6fd8", "#ff9f1a", "#c43bd6", "#11b5c4", "#b8a600", "#7a4cff"]
 
 FORMATS = [("tif", "TIFF (.tif)"), ("jpg", "JPEG (.jpg)"), ("png", "PNG (.png)")]
@@ -90,7 +92,7 @@ def preset_frame(index: int, size: tuple) -> FrameDef:
     """Sensible defaults: frames 1-4 follow the archive/OCR left/right workflow."""
     W, H = size if size and size[0] > 0 else (5000, 3500)
     color = FRAME_COLORS[index % len(FRAME_COLORS)]
-    f = FrameDef(uid=new_uid(), name=f"Рамка {index + 1}", color=color)
+    f = FrameDef(uid=new_uid(), name=tr("Рамка {n}").format(n=index + 1), color=color)
     mx, my = int(W * 0.12), int(H * 0.12)
     half = W // 2
     if index == 0:      # left, with margins

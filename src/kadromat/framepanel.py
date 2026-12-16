@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QLineEdit, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QToolButton, QVBoxLayout, QWidget,
 )
 
+from .i18n import tr
 from .model import COLOR_MODES, CORNER_FILLS, FORMATS, TIF_COMPRESSIONS, TOKEN_HELP, FrameDef
 
 
@@ -58,26 +59,26 @@ class FrameBox(QFrame):
         # header
         hdr = QHBoxLayout()
         self.color_btn = QToolButton()
-        self.color_btn.setToolTip("Смяна на цвета на рамката")
+        self.color_btn.setToolTip(tr("Смяна на цвета на рамката"))
         self.color_btn.setFixedSize(18, 18)
         self.color_btn.clicked.connect(self._pick_color)
         self.name_edit = QLineEdit(frame.name)
         self.name_edit.setStyleSheet("font-weight: bold;")
         self.name_edit.editingFinished.connect(self._on_name)
-        self.enabled_cb = QCheckBox("Активна")
-        self.enabled_cb.setToolTip("Само активните рамки се записват при обработката")
+        self.enabled_cb = QCheckBox(tr("Активна"))
+        self.enabled_cb.setToolTip(tr("Само активните рамки се записват при обработката"))
         self.enabled_cb.toggled.connect(self._on_change)
         self.expand_btn = QToolButton()
         self.expand_btn.setArrowType(Qt.DownArrow)
-        self.expand_btn.setToolTip("Покажи/скрий настройките")
+        self.expand_btn.setToolTip(tr("Покажи/скрий настройките"))
         self.expand_btn.clicked.connect(lambda: self.set_expanded(not self.body.isVisible()))
         self.copy_btn = QToolButton()
         self.copy_btn.setText("⧉")
-        self.copy_btn.setToolTip("Копиране на настройките на тази рамка към други рамки")
+        self.copy_btn.setToolTip(tr("Копиране на настройките на тази рамка към други рамки"))
         self.copy_btn.clicked.connect(lambda: self.copyRequested.emit(self.frame.uid))
         self.del_btn = QToolButton()
         self.del_btn.setText("✕")
-        self.del_btn.setToolTip("Изтриване на рамката")
+        self.del_btn.setToolTip(tr("Изтриване на рамката"))
         self.del_btn.clicked.connect(lambda: self.deleteRequested.emit(self.frame.uid))
         hdr.addWidget(self.color_btn)
         hdr.addWidget(self.name_edit, 1)
@@ -97,20 +98,20 @@ class FrameBox(QFrame):
         self.applied_lbl = QLabel()
         self.applied_lbl.setWordWrap(True)
         self.applied_lbl.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        self.apply_btn = QPushButton("Приложи към избраните")
-        self.apply_btn.setToolTip("Добавя рамката към избраните изображения, които още я нямат")
+        self.apply_btn = QPushButton(tr("Приложи към избраните"))
+        self.apply_btn.setToolTip(tr("Добавя рамката към избраните изображения, които още я нямат"))
         self.apply_btn.clicked.connect(lambda: self.applyRequested.emit(self.frame.uid))
-        self.unapply_btn = QPushButton("Премахни от избраните")
-        self.unapply_btn.setToolTip("Премахва рамката само от избраните изображения;\n"
-                                    "за останалите изображения тя се запазва")
+        self.unapply_btn = QPushButton(tr("Премахни от избраните"))
+        self.unapply_btn.setToolTip(tr("Премахва рамката само от избраните изображения;\n"
+                                       "за останалите изображения тя се запазва"))
         self.unapply_btn.clicked.connect(lambda: self.unapplyRequested.emit(self.frame.uid))
         row = QHBoxLayout()
         row.addWidget(self.apply_btn)
         row.addWidget(self.unapply_btn)
         lay.addWidget(self.applied_lbl)
         lay.addLayout(row)
-        self.select_btn = QPushButton("Избери всички рамки")
-        self.select_btn.setToolTip("Избира всички изображения от партидата, към които е приложена тази рамка")
+        self.select_btn = QPushButton(tr("Избери всички рамки"))
+        self.select_btn.setToolTip(tr("Избира всички изображения от партидата, към които е приложена тази рамка"))
         self.select_btn.clicked.connect(lambda: self.selectScansRequested.emit(self.frame.uid))
         lay.addWidget(self.select_btn)
 
@@ -124,78 +125,78 @@ class FrameBox(QFrame):
         self.x_spin, self.y_spin = _spin(), _spin()
         self.w_spin, self.h_spin = _spin(minimum=10), _spin(minimum=10)
         row = QHBoxLayout(); row.addWidget(QLabel("X")); row.addWidget(self.x_spin); row.addWidget(QLabel("Y")); row.addWidget(self.y_spin)
-        form.addRow("Позиция:", row)
-        row = QHBoxLayout(); row.addWidget(QLabel("Ш")); row.addWidget(self.w_spin); row.addWidget(QLabel("В")); row.addWidget(self.h_spin)
-        form.addRow("Размери:", row)
+        form.addRow(tr("Позиция:"), row)
+        row = QHBoxLayout(); row.addWidget(QLabel(tr("Ш"))); row.addWidget(self.w_spin); row.addWidget(QLabel(tr("В"))); row.addWidget(self.h_spin)
+        form.addRow(tr("Размери:"), row)
         for key, sp in (("x", self.x_spin), ("y", self.y_spin), ("w", self.w_spin), ("h", self.h_spin)):
             sp.valueChanged.connect(lambda v, k=key: self._geom(k, v))
 
         self.fmt_combo = QComboBox()
         for k, label in FORMATS:
             self.fmt_combo.addItem(label, k)
-        form.addRow("Формат:", self.fmt_combo)
+        form.addRow(tr("Формат:"), self.fmt_combo)
 
         self.quality_spin = _spin(100, 1, "")
-        self.quality_spin.setToolTip("Качество на JPEG (1–100). При 90 и повече не се прави цветово подсемплиране (4:4:4).")
-        form.addRow("Качество JPEG:", self.quality_spin)
+        self.quality_spin.setToolTip(tr("Качество на JPEG (1–100). При 90 и повече не се прави цветово подсемплиране (4:4:4)."))
+        form.addRow(tr("Качество JPEG:"), self.quality_spin)
 
         self.comp_combo = QComboBox()
         for k, label in TIF_COMPRESSIONS:
-            self.comp_combo.addItem(label, k)
-        form.addRow("Компресия TIFF:", self.comp_combo)
+            self.comp_combo.addItem(tr(label), k)
+        form.addRow(tr("Компресия TIFF:"), self.comp_combo)
 
         self.mode_combo = QComboBox()
         for k, label in COLOR_MODES:
-            self.mode_combo.addItem(label, k)
-        form.addRow("Цветове:", self.mode_combo)
+            self.mode_combo.addItem(tr(label), k)
+        form.addRow(tr("Цветове:"), self.mode_combo)
 
         self.thr_spin = _spin(254, 0, "")
-        self.thr_spin.setSpecialValueText("Авто")
-        self.thr_spin.setToolTip("Праг за черно-бяло: 0 = автоматичен (Otsu), 1–254 = ръчен")
-        form.addRow("Праг ч/б:", self.thr_spin)
+        self.thr_spin.setSpecialValueText(tr("Авто"))
+        self.thr_spin.setToolTip(tr("Праг за черно-бяло: 0 = автоматичен (Otsu), 1–254 = ръчен"))
+        form.addRow(tr("Праг ч/б:"), self.thr_spin)
 
         self.dir_edit = QLineEdit()
-        self.dir_edit.setPlaceholderText("Изберете изходна папка…")
-        self.dir_edit.setToolTip("Изходна папка. Може да съдържа %f, %p и др. (напр. D:\\Изход\\%f\\TIFF)")
+        self.dir_edit.setPlaceholderText(tr("Изберете изходна папка…"))
+        self.dir_edit.setToolTip(tr("Изходна папка. Може да съдържа %f, %p и др. (напр. D:\\Изход\\%f\\TIFF)"))
         dir_btn = QToolButton(); dir_btn.setText("…"); dir_btn.clicked.connect(self._pick_dir)
         row = QHBoxLayout(); row.addWidget(self.dir_edit, 1); row.addWidget(dir_btn)
-        form.addRow("Изходна папка:", row)
+        form.addRow(tr("Изходна папка:"), row)
 
         self.pattern_edit = QLineEdit()
-        self.pattern_edit.setToolTip(TOKEN_HELP)
-        form.addRow("Име на файл:", self.pattern_edit)
+        self.pattern_edit.setToolTip(tr(TOKEN_HELP))
+        form.addRow(tr("Име на файл:"), self.pattern_edit)
 
         self.counter_spin = _spin(9999999, 0, "")
-        self.counter_spin.setToolTip("Стойност на брояча %c за първото изображение в партидата.\n"
-                                     "По подразбиране 1; задайте напр. 121, за да продължите номерацията.")
+        self.counter_spin.setToolTip(tr("Стойност на брояча %c за първото изображение в партидата.\n"
+                                        "По подразбиране 1; задайте напр. 121, за да продължите номерацията."))
         self.counter_spin.setMaximumWidth(110)
         self.example_lbl = QLabel()
         self.example_lbl.setStyleSheet("color: #888;")
         self.example_lbl.setWordWrap(True)
         self.example_lbl.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         row = QHBoxLayout(); row.addWidget(self.counter_spin); row.addStretch(1)
-        form.addRow("Брояч от:", row)
+        form.addRow(tr("Брояч от:"), row)
         form.addRow("", self.example_lbl)
 
-        self.deskew_cb = QCheckBox("Автоматично изправяне на текста")
-        self.deskew_cb.setToolTip("Открива наклона на редовете и завърта изрязването.\n"
-                                  "Подходящо за вътрешните изрязвания (OCR / уеб).\n"
-                                  "Включва/изключва се само за избраните изображения.\n"
-                                  "Запълнено квадратче = различно за избраните изображения.")
+        self.deskew_cb = QCheckBox(tr("Автоматично изправяне на текста"))
+        self.deskew_cb.setToolTip(tr("Открива наклона на редовете и завърта изрязването.\n"
+                                     "Подходящо за вътрешните изрязвания (OCR / уеб).\n"
+                                     "Включва/изключва се само за избраните изображения.\n"
+                                     "Запълнено квадратче = различно за избраните изображения."))
         form.addRow("", self.deskew_cb)
         self.fill_combo = QComboBox()
         for k, label in CORNER_FILLS:
-            self.fill_combo.addItem(label, k)
-        self.fill_combo.setToolTip(
+            self.fill_combo.addItem(tr(label), k)
+        self.fill_combo.setToolTip(tr(
             "Как се запълват ъглите (триъгълниците), появили се при завъртането:\n"
             "• По съседното съдържание – цветът се взема от съседните пиксели по всеки ръб\n"
             "  (напр. черно до черно поле, бежово до хартия), а текстурата (зърното на хартията)\n"
             "  се пресъздава от съседната област – подобно на „Content-Aware Fill“.\n"
-            "• Цвят на хартията – един общ цвят на хартията.")
-        form.addRow("Запълване на ъглите:", self.fill_combo)
+            "• Цвят на хартията – един общ цвят на хартията."))
+        form.addRow(tr("Запълване на ъглите:"), self.fill_combo)
 
-        prev_btn = QPushButton("Преглед на резултата…")
-        prev_btn.setToolTip("Показва как ще изглежда файлът за запис от показаното изображение")
+        prev_btn = QPushButton(tr("Преглед на резултата…"))
+        prev_btn.setToolTip(tr("Показва как ще изглежда файлът за запис от показаното изображение"))
         prev_btn.clicked.connect(lambda: self.previewRequested.emit(self.frame.uid))
         form.addRow("", prev_btn)
         lay.addWidget(self.body)
@@ -301,12 +302,13 @@ class FrameBox(QFrame):
             self.unapply_btn.setVisible(False)
             return
         if n_with == 0:
-            txt = "<span style='color:#e8a33d'>Не е приложена към избраните изображения.</span>"
+            txt = tr("<span style='color:#e8a33d'>Не е приложена към избраните изображения.</span>")
         elif n_with < n_total:
-            txt = f"<span style='color:#e8a33d'>Приложена към {n_with} от {n_total} избрани изображения.</span>"
+            txt = tr("<span style='color:#e8a33d'>Приложена към {n} от {total} избрани изображения.</span>").format(
+                n=n_with, total=n_total)
         else:
-            txt = (f"Приложена към избраното изображение." if n_total == 1
-                   else f"Приложена към всички {n_total} избрани изображения.")
+            txt = (tr("Приложена към избраното изображение.") if n_total == 1
+                   else tr("Приложена към всички {n} избрани изображения.").format(n=n_total))
         self.applied_lbl.setText(txt)
         self.applied_lbl.setVisible(exp or n_with < n_total)
         self.apply_btn.setVisible(n_with < n_total)
@@ -345,16 +347,17 @@ class FrameBox(QFrame):
         r = getattr(self, "_rect", None)
         size = f"{r[2]} × {r[3]} px" if r else "—"
         fmt = dict(FORMATS).get(f.fmt, f.fmt).split(" ")[-1].strip("()")
-        mode = dict(COLOR_MODES).get(f.color_mode, "")
-        extra = f", кач. {f.jpeg_quality}" if f.fmt == "jpg" else ""
-        dsk = {Qt.Checked: ", изправяне", Qt.PartiallyChecked: ", изправяне (част от избраните)"}.get(
+        mode = tr(dict(COLOR_MODES).get(f.color_mode, ""))
+        extra = tr(", кач. {q}").format(q=f.jpeg_quality) if f.fmt == "jpg" else ""
+        dsk = {Qt.Checked: tr(", изправяне"), Qt.PartiallyChecked: tr(", изправяне (част от избраните)")}.get(
             self._deskew_state, "")
-        out = short_path(f.out_dir) if f.out_dir else "<span style='color:#e33'>не е избрана</span>"
-        cnt = f" (брояч от {f.counter_start})" if re.search(r"%\d*c", f.pattern) else ""
+        out = short_path(f.out_dir) if f.out_dir else tr("<span style='color:#e33'>не е избрана</span>")
+        cnt = tr(" (брояч от {n})").format(n=f.counter_start) if re.search(r"%\d*c", f.pattern) else ""
         self.summary.setToolTip(f.out_dir)
         self.summary.setText(
-            f"<b>Размери:</b> {size}<br><b>Формат:</b> {fmt} · {mode}{extra}{dsk}<br>"
-            f"<b>Изходна папка:</b> {out}<br><b>Име на файл:</b> {f.pattern}{cnt}")
+            tr("<b>Размери:</b> {size}<br><b>Формат:</b> {fmt} · {mode}{extra}{dsk}<br>"
+               "<b>Изходна папка:</b> {out}<br><b>Име на файл:</b> {pattern}{cnt}").format(
+                size=size, fmt=fmt, mode=mode, extra=extra, dsk=dsk, out=out, pattern=f.pattern, cnt=cnt))
         self._update_example()
 
     def _update_example(self):
@@ -363,7 +366,7 @@ class FrameBox(QFrame):
             self.frame.pattern = self.pattern_edit.text()
             self.frame.counter_start = self.counter_spin.value()
             try:
-                self.example_lbl.setText("Пример: " + os.path.basename(self.example_fn(self.frame)))
+                self.example_lbl.setText(tr("Пример: ") + os.path.basename(self.example_fn(self.frame)))
             finally:
                 self.frame.pattern, self.frame.counter_start = saved
 
@@ -397,13 +400,13 @@ class FrameBox(QFrame):
 
     def _pick_dir(self):
         start = self.dir_edit.text() or ""
-        d = QFileDialog.getExistingDirectory(self, "Изходна папка", start)
+        d = QFileDialog.getExistingDirectory(self, tr("Изходна папка"), start)
         if d:
             self.dir_edit.setText(os.path.normpath(d))
             self._on_change()
 
     def _pick_color(self):
-        c = QColorDialog.getColor(QColor(self.frame.color), self, "Цвят на рамката")
+        c = QColorDialog.getColor(QColor(self.frame.color), self, tr("Цвят на рамката"))
         if c.isValid():
             self.frame.color = c.name()
             self._update_style()
@@ -438,7 +441,7 @@ class CopySettingsDialog(QDialog):
 
     def __init__(self, frames, src_uid=None, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Копиране на настройки между рамки")
+        self.setWindowTitle(tr("Копиране на настройки между рамки"))
         self.frames = frames
         lay = QVBoxLayout(self)
 
@@ -448,10 +451,10 @@ class CopySettingsDialog(QDialog):
             self.src_combo.addItem(f.name, f.uid)
         if src_uid:
             self.src_combo.setCurrentIndex(max(0, self.src_combo.findData(src_uid)))
-        form.addRow("Копирай от:", self.src_combo)
+        form.addRow(tr("Копирай от:"), self.src_combo)
         lay.addLayout(form)
 
-        tgt_box = QGroupBox("Към рамките")
+        tgt_box = QGroupBox(tr("Към рамките"))
         tv = QVBoxLayout(tgt_box)
         self.tgt_checks = {}
         for f in frames:
@@ -460,28 +463,28 @@ class CopySettingsDialog(QDialog):
             tv.addWidget(cb)
             self.tgt_checks[f.uid] = cb
         row = QHBoxLayout()
-        b_all = QPushButton("Всички"); b_all.clicked.connect(lambda: self._set_all(True))
-        b_none = QPushButton("Нито една"); b_none.clicked.connect(lambda: self._set_all(False))
+        b_all = QPushButton(tr("Всички")); b_all.clicked.connect(lambda: self._set_all(True))
+        b_none = QPushButton(tr("Нито една")); b_none.clicked.connect(lambda: self._set_all(False))
         row.addWidget(b_all); row.addWidget(b_none); row.addStretch(1)
         tv.addLayout(row)
         lay.addWidget(tgt_box)
 
-        what_box = QGroupBox("Какво да се копира")
+        what_box = QGroupBox(tr("Какво да се копира"))
         wv = QVBoxLayout(what_box)
         self.what_checks = {}
         for key, label, default, tip in COPY_GROUPS:
-            cb = QCheckBox(label)
+            cb = QCheckBox(tr(label))
             last = CopySettingsDialog._last_groups
             cb.setChecked(default if last is None else key in last)
             if tip:
-                cb.setToolTip(tip)
+                cb.setToolTip(tr(tip))
             wv.addWidget(cb)
             self.what_checks[key] = cb
         lay.addWidget(what_box)
 
         self.bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        self.bb.button(QDialogButtonBox.Ok).setText("Копирай")
-        self.bb.button(QDialogButtonBox.Cancel).setText("Отказ")
+        self.bb.button(QDialogButtonBox.Ok).setText(tr("Копирай"))
+        self.bb.button(QDialogButtonBox.Cancel).setText(tr("Отказ"))
         self.bb.accepted.connect(self.accept)
         self.bb.rejected.connect(self.reject)
         lay.addWidget(self.bb)
@@ -542,18 +545,18 @@ class FramePanel(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(4, 4, 4, 4)
         top = QHBoxLayout()
-        self.add_btn = QPushButton("＋  Рамка")
-        self.add_btn.setToolTip("Добавяне на нова рамка за изрязване")
+        self.add_btn = QPushButton(tr("＋  Рамка"))
+        self.add_btn.setToolTip(tr("Добавяне на нова рамка за изрязване"))
         self.add_btn.setStyleSheet("font-weight: bold; padding: 4px 10px;")
         self.add_btn.clicked.connect(self.addRequested)
-        self.two_btn = QPushButton("2 стандартни")
-        self.two_btn.setToolTip("Добавя 2 еднакви рамки: червена (ляво) и зелена (дясно)")
+        self.two_btn = QPushButton(tr("2 стандартни"))
+        self.two_btn.setToolTip(tr("Добавя 2 еднакви рамки: червена (ляво) и зелена (дясно)"))
         self.two_btn.clicked.connect(self.addTwoRequested)
-        self.std_btn = QPushButton("4 стандартни")
-        self.std_btn.setToolTip("Добавя 4 рамки: ляво/дясно с полета (архив) и ляво/дясно вътрешно (OCR)")
+        self.std_btn = QPushButton(tr("4 стандартни"))
+        self.std_btn.setToolTip(tr("Добавя 4 рамки: ляво/дясно с полета (архив) и ляво/дясно вътрешно (OCR)"))
         self.std_btn.clicked.connect(self.addStandardRequested)
-        self.clear_btn = QPushButton("Изтрий рамки")
-        self.clear_btn.setToolTip("Изтрива всички рамки (от всички изображения)")
+        self.clear_btn = QPushButton(tr("Изтрий рамки"))
+        self.clear_btn.setToolTip(tr("Изтрива всички рамки (от всички изображения)"))
         self.clear_btn.clicked.connect(self.deleteAllRequested)
         top.addWidget(self.add_btn)
         top.addWidget(self.two_btn)
@@ -573,7 +576,7 @@ class FramePanel(QWidget):
         self.vbox.addStretch(1)
         self.scroll.setWidget(self.inner)
         lay.addWidget(self.scroll, 1)
-        self.hint = QLabel("Няма рамки. Натиснете „＋ Рамка“, „2 стандартни“ или „4 стандартни“.")
+        self.hint = QLabel(tr("Няма рамки. Натиснете „＋ Рамка“, „2 стандартни“ или „4 стандартни“."))
         self.hint.setWordWrap(True)
         self.hint.setStyleSheet("color: #777; padding: 8px;")
         self.vbox.insertWidget(0, self.hint)

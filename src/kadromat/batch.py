@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from . import imaging
+from .i18n import tr
 
 
 @dataclass
@@ -36,7 +37,7 @@ def process_task(task: Task, skip_existing: bool, cancel: threading.Event) -> li
     notes = []
     todo = [o for o in task.outputs if not (skip_existing and os.path.exists(o[2]))]
     if len(todo) < len(task.outputs):
-        notes.append(f"пропуснати съществуващи: {len(task.outputs) - len(todo)}")
+        notes.append(tr("пропуснати съществуващи: {n}").format(n=len(task.outputs) - len(todo)))
     if cancel.is_set():
         return None
     if not todo:
@@ -50,7 +51,7 @@ def process_task(task: Task, skip_existing: bool, cancel: threading.Event) -> li
         imaging.save_image(out, arr, frame.fmt, info, jpeg_quality=frame.jpeg_quality,
                            tif_compression=frame.tif_compression)
         if frame.deskew and angle:
-            notes.append(f"{os.path.basename(out)}: изправяне {angle:+.2f}°")
+            notes.append(tr("{name}: изправяне {angle}°").format(name=os.path.basename(out), angle=f"{angle:+.2f}"))
     return notes
 
 
@@ -88,7 +89,7 @@ class BatchWorker(QThread):
                         self.message.emit(f"{os.path.basename(t.path)} – {n}")
                 except Exception as e:  # noqa: BLE001
                     errors += 1
-                    self.message.emit(f"ГРЕШКА {t.path}: {e}")
+                    self.message.emit(tr("ГРЕШКА {path}: {err}").format(path=t.path, err=e))
                     self.message.emit(traceback.format_exc().strip().splitlines()[-1])
                 self.progress.emit(done, total, os.path.basename(t.path))
                 if self.cancel_event.is_set():
@@ -100,13 +101,13 @@ class BatchWorker(QThread):
 class BatchDialog(QDialog):
     def __init__(self, tasks, workers, skip_existing, out_dirs, log_dir, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Кадромат – обработка")
+        self.setWindowTitle(tr("{app} – обработка").format(app=tr("Кадромат")))
         self.setMinimumWidth(560)
         self.out_dirs = out_dirs
         self.log_dir = log_dir
         self.total = len(tasks)
         lay = QVBoxLayout(self)
-        self.title = QLabel(f"<b>Обработка на {self.total} изображения</b>")
+        self.title = QLabel(tr("<b>Обработка на {n} изображения</b>").format(n=self.total))
         lay.addWidget(self.title)
         self.bar = QProgressBar()
         self.bar.setRange(0, self.total)
@@ -122,12 +123,12 @@ class BatchDialog(QDialog):
         self.log.setMinimumHeight(160)
         lay.addWidget(self.log, 1)
         row = QHBoxLayout()
-        self.open_btn = QPushButton("Отвори изходната папка")
+        self.open_btn = QPushButton(tr("Отвори изходната папка"))
         self.open_btn.clicked.connect(self._open_out)
         self.open_btn.setEnabled(bool(out_dirs))
-        self.cancel_btn = QPushButton("Прекъсни")
+        self.cancel_btn = QPushButton(tr("Прекъсни"))
         self.cancel_btn.clicked.connect(self._cancel)
-        self.close_btn = QPushButton("Затвори")
+        self.close_btn = QPushButton(tr("Затвори"))
         self.close_btn.clicked.connect(self.accept)
         self.close_btn.setEnabled(False)
         row.addWidget(self.open_btn)
@@ -147,7 +148,8 @@ class BatchDialog(QDialog):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
         self.timer.start(500)
-        self._msg(f"Начало: {_dt.datetime.now():%Y-%m-%d %H:%M:%S}, изображения: {self.total}, нишки: {workers}")
+        self._msg(tr("Начало: {time}, изображения: {n}, нишки: {workers}").format(
+            time=f"{_dt.datetime.now():%Y-%m-%d %H:%M:%S}", n=self.total, workers=workers))
         self._tick()
         self.worker.start()
 
@@ -158,22 +160,22 @@ class BatchDialog(QDialog):
     def _on_progress(self, done, total, name):
         self.n_done = done
         self.bar.setValue(done)
-        self.lbl_file.setText(f"Последно обработен: {name}")
+        self.lbl_file.setText(tr("Последно обработен: {name}").format(name=name))
         self._tick()
 
     def _tick(self):
         el = time.monotonic() - self.t0
-        self.lbl_count.setText(f"Обработени: {self.n_done} от {self.total}")
+        self.lbl_count.setText(tr("Обработени: {n} от {total}").format(n=self.n_done, total=self.total))
         if self.n_done and self.running:
             rem = el / self.n_done * (self.total - self.n_done)
             rem_s = fmt_time(rem)
         else:
             rem_s = "—" if self.running else fmt_time(0)
-        self.lbl_time.setText(f"Изминало време: {fmt_time(el)}    Оставащо време: {rem_s}")
+        self.lbl_time.setText(tr("Изминало време: {el}    Оставащо време: {rem}").format(el=fmt_time(el), rem=rem_s))
 
     def _cancel(self):
         self.cancel_btn.setEnabled(False)
-        self._msg("Прекъсване… изчакване на текущите файлове.")
+        self._msg(tr("Прекъсване… изчакване на текущите файлове."))
         self.worker.cancel()
 
     def _on_finished(self, ok, errors, cancelled):
@@ -181,9 +183,10 @@ class BatchDialog(QDialog):
         self.timer.stop()
         self._tick()
         el = time.monotonic() - self.t0
-        status = "ПРЕКЪСНАТО" if cancelled else "ГОТОВО"
-        self._msg(f"{status}: успешно {ok}, грешки {errors}, време {fmt_time(el)}")
-        self.title.setText(f"<b>{status}</b> – успешно {ok}, грешки {errors}")
+        status = tr("ПРЕКЪСНАТО") if cancelled else tr("ГОТОВО")
+        self._msg(tr("{status}: успешно {ok}, грешки {errors}, време {time}").format(
+            status=status, ok=ok, errors=errors, time=fmt_time(el)))
+        self.title.setText(tr("<b>{status}</b> – успешно {ok}, грешки {errors}").format(status=status, ok=ok, errors=errors))
         self.cancel_btn.setEnabled(False)
         self.close_btn.setEnabled(True)
         self.close_btn.setDefault(True)
@@ -195,7 +198,7 @@ class BatchDialog(QDialog):
             p = os.path.join(self.log_dir, f"batch_{_dt.datetime.now():%Y%m%d_%H%M%S}.txt")
             with open(p, "w", encoding="utf-8") as fh:
                 fh.write("\n".join(self.lines) + "\n")
-            self.log.appendPlainText(f"Дневник: {p}")
+            self.log.appendPlainText(tr("Дневник: {path}").format(path=p))
         except OSError:
             pass
 

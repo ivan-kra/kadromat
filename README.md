@@ -17,6 +17,19 @@
 **System Settings → Privacy & Security** и натиснете **Open Anyway**.
 На Mac настройките се пазят в `~/Library/Application Support/Кадромат`, а вместо **Ctrl** се натиска **⌘ Cmd**.
 
+## Език на интерфейса / Interface language
+
+Интерфейсът е на български по подразбиране. Менюто **Език / Language** превключва между
+**Български** и **English**. Изборът се запазва в настройките (`data/settings.json`) и се прилага
+след рестартиране – програмата предлага да се рестартира веднага и отваря отново заредената партида.
+Езикът не влияе на записваните файлове и проекти.
+
+The interface is in Bulgarian by default. The **Език / Language** menu switches between **Български**
+and **English**. The choice is saved in the settings (`data/settings.json`) and applied after a restart –
+the program offers to restart right away and reopens the loaded batch. The language does not change the
+saved files or projects. In English the program calls itself *Kadromat*; the full English guide is under
+**Help → Guide** (F1).
+
 ## Работен процес
 
 1. **Файл → Отвори папка…** (Ctrl+O). Подпапките се зареждат, докато е отметнато
@@ -77,6 +90,8 @@
 ## For developers
 
 * Source: `src/kadromat` (PySide6 / Qt GUI, numpy, OpenCV, tifffile, Pillow).
+* Translations: every user-visible text goes through `tr()` from `src/kadromat/i18n.py`; the Bulgarian text is the
+  key and `EN` holds the English text. Qt's own buttons use the bundled `qtbase_bg` / `qtbase_en` translations.
 * Python environment (created with `uv`):
   ```
   uv venv .venv --python 3.12

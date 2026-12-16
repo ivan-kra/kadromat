@@ -6,6 +6,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap, QTransform
 from PySide6.QtWidgets import QAbstractItemView, QListView, QListWidget, QListWidgetItem, QStyle, QStyledItemDelegate
 
 from . import imaging
+from .i18n import tr
 
 ROLE_ENTRY = Qt.UserRole + 1
 THUMB_GEN = 500          # resolution thumbnails are generated at
@@ -204,7 +205,7 @@ class ThumbList(QListWidget):
         it = self._items.get(path)
         if it is not None:
             if qimg is None:
-                it.setToolTip(f"{path}\nГрешка: {full}")
+                it.setToolTip(tr("{path}\nГрешка: {err}").format(path=path, err=full))
             self.update(self.indexFromItem(it))
 
     def entries_selected(self):
