@@ -13,6 +13,8 @@ import numpy as np
 import tifffile
 from PIL import Image
 
+from .i18n import tr
+
 Image.MAX_IMAGE_PIXELS = None
 
 IMAGE_EXTENSIONS = (".tif", ".tiff", ".jpg", ".jpeg", ".png", ".bmp")
@@ -474,7 +476,7 @@ def save_image(path: str, arr: np.ndarray, fmt: str, info: ImageInfo, *,
                     im = im.convert("1")
                 im.save(tmp, "PNG", dpi=dpi, **({"icc_profile": icc} if icc else {}))
             else:
-                raise ValueError(f"Непознат формат: {fmt}")
+                raise ValueError(tr("Непознат формат: {fmt}").format(fmt=fmt))
         os.replace(tmp, path)
     except BaseException:
         try:
