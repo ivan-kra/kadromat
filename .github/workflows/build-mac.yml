@@ -3,6 +3,8 @@ name: Build macOS app
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'   # website-only changes don't need a Mac build
   workflow_dispatch:
 
 jobs:
