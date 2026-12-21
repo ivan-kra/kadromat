@@ -9,14 +9,6 @@
 `Кадромат.exe`. Не се изисква инсталация. Настройките, последната сесия и дневниците
 на обработките се пазят в подпапка `data` до програмата.
 
-### macOS
-
-Разархивирайте `Kadromat-…-mac-arm64.zip` (Mac с Apple M1 и по-нови) или `…-mac-x86_64.zip` (по-стари Mac с Intel)
-и преместете `Кадромат.app` в папка **Applications**. Програмата не е подписана от Apple, затова **първия път**
-щракнете с десния бутон върху нея → **Open** → **Open**. Ако macOS пак откаже, отворете
-**System Settings → Privacy & Security** и натиснете **Open Anyway**.
-На Mac настройките се пазят в `~/Library/Application Support/Кадромат`, а вместо **Ctrl** се натиска **⌘ Cmd**.
-
 ## Език на интерфейса / Interface language
 
 Интерфейсът е на български по подразбиране. Менюто **Език / Language** превключва между
@@ -99,7 +91,7 @@ saved files or projects. In English the program calls itself *Kadromat*; the ful
   ```
 * Run from source: `run_from_source.bat`
 * Build portable folder: `build.bat` → `dist\Кадромат\Кадромат.exe`
-* macOS build (on a Mac, Python 3.12): `pip install -r requirements.txt`, then `bash build_mac.sh`
+* macOS build – experimental, not yet confirmed to work on a Mac (needs a Mac, Python 3.12): `pip install -r requirements.txt`, then `bash build_mac.sh`
   → `dist/Кадромат.app` and `dist/Kadromat-<version>-mac-<arch>.zip`.
   GitHub Actions (`.github/workflows/build-mac.yml`) builds both Apple Silicon and Intel zips on every push to `main`
   and on demand (Actions → Build macOS app → Run workflow); download them from the run's *Artifacts*.
