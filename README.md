@@ -93,5 +93,5 @@ saved files or projects. In English the program calls itself *Kadromat*; the ful
 * Build portable folder: `build.bat` → `dist\Кадромат\Кадромат.exe`
 * macOS build – experimental, not yet confirmed to work on a Mac (needs a Mac, Python 3.12): `pip install -r requirements.txt`, then `bash build_mac.sh`
   → `dist/Кадромат.app` and `dist/Kadromat-<version>-mac-<arch>.zip`.
-  GitHub Actions (`.github/workflows/build-mac.yml`) builds both Apple Silicon and Intel zips on every push to `main`
-  and on demand (Actions → Build macOS app → Run workflow); download them from the run's *Artifacts*.
+  GitHub Actions (`.github/workflows/build-mac.yml`) builds both Apple Silicon and Intel zips,
+  only when started by hand (Actions → Build macOS app → Run workflow); download them from the run's *Artifacts*.
