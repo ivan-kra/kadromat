@@ -63,6 +63,7 @@
         Click a frame’s box on the right to set it up: position and size, format (TIFF/JPEG/PNG), quality, TIFF compression, colours (colour / grey / 1-bit black and white), output folder, file name pattern and the counter start (<b>Counter from</b> (<span lang="bg">Брояч от</span>)). The <b>⧉</b> button (or <b>Frames → Copy settings between frames…</b> (<span lang="bg">Рамки → Копирай настройки между рамки…</span>)) copies settings from one frame to selected others.</li>
       <li><b>Position the frames</b> with the mouse: drag inside a frame to move it, drag an edge or corner to resize it. The change applies to <b>all selected</b> images that have this frame; the others are not changed.
         <b>Apply to selected</b> (<span lang="bg">Приложи към избраните</span>) and <b>Remove from selected</b> (<span lang="bg">Премахни от избраните</span>) add or remove the frame for the selected images (a cover, for example, may need only one frame). <b>Select all with this frame</b> (<span lang="bg">Избери всички рамки</span>) selects every image that has the frame.
+        <br>The <kbd>P</kbd> key (or right-click the thumbnail → <b>Apply the frames of the selected image to all subsequent images</b> (<span lang="bg">Приложи рамките на избраното изображение към останалите до края</span>)) gives all following images the same frames, including whether text straightening is on. Frames corrected by hand on the following images are replaced; <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes the action.
         <figure class="shot">
           <img src="../img/thumbnails.webp" width="1200" height="266" loading="lazy" alt="The thumbnail panel: each thumbnail shows the red and green frames on its scan; the fifth thumbnail is selected.">
           <figcaption>The thumbnails show each image’s frames.</figcaption>
@@ -109,6 +110,9 @@
         <tr><td><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>Select all images</td></tr>
         <tr><td><kbd>Ctrl</kbd> + <kbd>N</kbd></td><td>Add a frame</td></tr>
         <tr><td><kbd>R</kbd> / <kbd>Shift</kbd> + <kbd>R</kbd></td><td>Rotate the selected images clockwise / anticlockwise</td></tr>
+        <tr><td><kbd>P</kbd></td><td>Apply the frames of the selected image to all subsequent images</td></tr>
+        <tr><td><kbd>X</kbd></td><td>Remove the selected frame from the selected images</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Show / hide the “Frames” panel</td></tr>
         <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Undo / redo frame changes</td></tr>
         <tr><td><kbd>Delete</kbd> in the thumbnails</td><td>Remove from the batch (the file is not deleted)</td></tr>
         <tr><td><kbd>F5</kbd> / <kbd>Shift</kbd> + <kbd>F5</kbd></td><td>Start all / selected only</td></tr>
