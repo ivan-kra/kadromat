@@ -144,6 +144,11 @@ HELP_HTML = """
 При щракване върху кутийка на рамка, която показаното изображение няма, в центъра се показва първото
 избрано изображение с тази рамка. Бутонът <b>Избери всички рамки</b> в кутийката избира всички
 изображения от партидата, към които е приложена рамката.</li>
+<li>За да зададете едни и същи рамки до края на партидата, наместете ги на едно изображение и натиснете <b>P</b>
+(или десен бутон върху миниатюрата → <b>Приложи рамките на избраното изображение към останалите до края</b>).
+Всички следващи изображения получават същите рамки – позиция, размери и включено или изключено изправяне на текста.
+Ръчно коригираните рамки на следващите изображения <b>се заменят</b>; действието се отменя с <b>Ctrl+Z</b>.
+Ако са избрани няколко изображения, се вземат рамките на показаното в центъра. С <b>X</b> избраната рамка се премахва от избраните изображения.</li>
 <li><b>▶ Старт</b> (F5) обработва всички изображения от партидата; <b>Само избраните</b> (Shift+F5) – само избраните.
 За всяко изображение се записват само рамките, приложени към него.</li>
 </ol>
@@ -175,6 +180,9 @@ HELP_HTML = """
 <tr><td><b>Ctrl+стрелки</b></td><td>промяна на ширината/височината на избраната рамка</td></tr>
 <tr><td><b>PgUp / PgDn</b></td><td>предишно / следващо изображение</td></tr>
 <tr><td><b>R</b> / <b>Shift+R</b></td><td>завъртане на избраните изображения по / обратно на часовниковата стрелка</td></tr>
+<tr><td><b>P</b></td><td>прилагане на рамките на избраното изображение към останалите до края</td></tr>
+<tr><td><b>X</b></td><td>премахване на избраната рамка от избраните изображения</td></tr>
+<tr><td><b>F</b></td><td>показване / скриване на панела „Рамки“</td></tr>
 <tr><td><b>Ctrl+Z / Ctrl+Y</b></td><td>отмяна / повторение на промени по рамките</td></tr>
 <tr><td><b>Delete</b> (в миниатюрите)</td><td>премахване от партидата (файлът не се изтрива)</td></tr>
 <tr><td><b>F5 / Shift+F5</b></td><td>старт на всички / само избраните</td></tr>
@@ -197,6 +205,7 @@ HELP_HTML = """
 и завърта изрязването. Опцията се включва/изключва <b>само за избраните изображения</b> – напр.
 изберете страниците с илюстрации и изключете изправянето само за тях. Ако избраните изображения имат
 различна стойност, квадратчето е запълнено наполовина; щракване го включва за всички избрани.
+Когато рамки се прилагат към други изображения, изправянето се копира заедно с тях.
 Ъглите (триъгълниците), останали без изображение, се запълват според
 настройката <b>Запълване на ъглите</b>:</p>
 <ul>
@@ -254,6 +263,11 @@ images (e.g. the cover may have only one frame). The thumbnails show the frames 
 When you click the box of a frame that the shown image does not have, the centre shows the first
 selected image with that frame. The <b>Select all with this frame</b> button in the box selects all
 images of the batch the frame is applied to.</li>
+<li>To use the same frames to the end of the batch, place them on one image and press <b>P</b>
+(or right-click the thumbnail → <b>Apply the frames of the selected image to all subsequent images</b>).
+All following images get the same frames – position, size and straightening of the text on or off.
+Frames corrected by hand on the following images <b>are replaced</b>; <b>Ctrl+Z</b> undoes the action.
+If several images are selected, the frames of the one shown in the centre are used. <b>X</b> removes the selected frame from the selected images.</li>
 <li><b>▶ Start</b> (F5) processes all images of the batch; <b>Selected only</b> (Shift+F5) only the selected ones.
 For every image only the frames applied to it are saved.</li>
 </ol>
@@ -285,6 +299,9 @@ The tokens can be used in the output folder too, e.g. <i>D:\\Output\\%f\\TIFF</i
 <tr><td><b>Ctrl+arrows</b></td><td>change the width/height of the selected frame</td></tr>
 <tr><td><b>PgUp / PgDn</b></td><td>previous / next image</td></tr>
 <tr><td><b>R</b> / <b>Shift+R</b></td><td>rotate the selected images clockwise / counter-clockwise</td></tr>
+<tr><td><b>P</b></td><td>apply the frames of the selected image to all subsequent images</td></tr>
+<tr><td><b>X</b></td><td>remove the selected frame from the selected images</td></tr>
+<tr><td><b>F</b></td><td>show / hide the “Frames” panel</td></tr>
 <tr><td><b>Ctrl+Z / Ctrl+Y</b></td><td>undo / redo changes to the frames</td></tr>
 <tr><td><b>Delete</b> (in the thumbnails)</td><td>remove from the batch (the file is not deleted)</td></tr>
 <tr><td><b>F5 / Shift+F5</b></td><td>start all / selected only</td></tr>
@@ -307,6 +324,7 @@ files are saved rotated; the original scans are not changed. A rotation can be u
 and rotates the cut-out. The option is switched on/off <b>only for the selected images</b> – e.g.
 select the pages with illustrations and switch straightening off only for them. If the selected images have
 different values, the check box is half filled; a click switches it on for all selected.
+When frames are applied to other images, the straightening setting is copied with them.
 The corners (triangles) left without image are filled according to
 the <b>Corner fill</b> setting:</p>
 <ul>
@@ -609,7 +627,11 @@ class MainWindow(QMainWindow):
         self._act(m, tr("Избери всички четни рамки"), lambda: self.select_parity(0),
                   tip=tr("Избира 2-ра, 4-та, 6-а… миниатюра (напр. всички десни страници)"))
         self._act(m, tr("Приложи рамките на показаното изображение към избраните"), self.apply_current_to_selected,
-                  tip=tr("Копира позициите на всички рамки от показаното изображение към всички избрани"))
+                  tip=tr("Копира позициите на всички рамки и изправянето на текста от показаното изображение към всички избрани"))
+        self.act_apply_following = self._act(
+            m, tr("Приложи рамките на избраното изображение към останалите до края"), self.apply_current_to_following, "P",
+            tip=tr("Копира рамките и изправянето на текста от показаното изображение към всички следващи до края на списъка"))
+        self.act_apply_following.setAutoRepeat(False)
         self._act(m, tr("Премахни избраните от партидата"), self.remove_selected,
                   tip=tr("Файловете не се изтриват от диска"))
         m.addSeparator()
@@ -628,8 +650,9 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         self._act(m, tr("Приложи избраната рамка към избраните изображения"),
                   lambda: self.apply_frame_to_selected(self.selected_uid))
-        self._act(m, tr("Премахни избраната рамка от избраните изображения"),
-                  lambda: self.remove_frame_from_selected(self.selected_uid))
+        self.act_unapply = self._act(m, tr("Премахни избраната рамка от избраните изображения"),
+                                     lambda: self.remove_frame_from_selected(self.selected_uid), "X")
+        self.act_unapply.setAutoRepeat(False)
         m.addSeparator()
         self._act(m, tr("Запази рамките като шаблон…"), self.save_template)
         self._act(m, tr("Зареди шаблон с рамки…"), self.load_template)
@@ -646,6 +669,8 @@ class MainWindow(QMainWindow):
         sub = m.addMenu(tr("Панели"))
         for d in self.docks:
             sub.addAction(d.toggleViewAction())
+        self.dock_frames.toggleViewAction().setShortcut(QKeySequence("F"))
+        self.dock_frames.toggleViewAction().setAutoRepeat(False)
         self._act(m, tr("Стандартна подредба на панелите"), self.reset_layout,
                   tip=tr("Връща трите панела на местата им в главния прозорец"))
 
@@ -1197,6 +1222,8 @@ class MainWindow(QMainWindow):
             if uid not in e.rects:
                 r = src or f.default_rect
                 e.rects[uid] = list(imaging.clamp_rect(r, e.size)) if e.size[0] else list(r)
+                if src:      # straightening follows the shown scan too
+                    e.deskew[uid] = self.project.deskew_for(self.current, f)
         self._sync_canvas_frames()
         self._sync_panel_rects()
         self._after_edit()
@@ -1204,9 +1231,13 @@ class MainWindow(QMainWindow):
             frame=f.name, n=len(targets)), 5000)
 
     def remove_frame_from_selected(self, uid):
-        f = self.project.frame(uid)
-        targets = self._targets()
-        if not f or not targets:
+        f = self.project.frame(uid) if uid else None
+        if not f:
+            if self.project.images:
+                self.statusBar().showMessage(tr("Първо изберете рамка"), 5000)
+            return
+        targets = [e for e in self._targets() if uid in e.rects]
+        if not targets:
             return
         self._push_undo()
         for e in targets:
@@ -1304,10 +1335,23 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(msg, 8000)
 
     def apply_current_to_selected(self):
+        if self.current:
+            self._apply_current_to(self._targets())
+
+    def apply_current_to_following(self):
+        """Frames of the shown scan -> every scan after it, to the end of the list."""
         if not self.current:
             return
+        following = self.project.images[self.project.images.index(self.current) + 1:]
+        if not following:
+            self.statusBar().showMessage(tr("Няма следващи изображения"), 5000)
+            return
+        self._apply_current_to(following)
+
+    def _apply_current_to(self, targets):
+        """Give the scans the same frames as the shown one: which frames, where, and straightening on/off."""
         self._push_undo()
-        for e in self._targets():
+        for e in targets:
             for f in self.project.frames:
                 r = self.project.rect_for(self.current, f)
                 if r is None:
@@ -1315,10 +1359,11 @@ class MainWindow(QMainWindow):
                     e.deskew.pop(f.uid, None)
                 else:
                     e.rects[f.uid] = list(imaging.clamp_rect(r, e.size)) if e.size[0] else list(r)
+                    e.deskew[f.uid] = self.project.deskew_for(self.current, f)
         self._sync_canvas_frames()
         self._sync_panel_rects()
         self._after_edit()
-        self.statusBar().showMessage(tr("Рамките са приложени към {n} изображения").format(n=len(self._targets())), 5000)
+        self.statusBar().showMessage(tr("Рамките са приложени към {n} изображения").format(n=len(targets)), 5000)
 
     def save_template(self):
         if not self.project.frames:
@@ -1447,6 +1492,7 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         a_rm = m.addAction(tr("Премахни от партидата ({n})").format(n=n))
         a_apply = m.addAction(tr("Приложи рамките на показаното изображение към избраните"))
+        a_following = m.addAction(tr("Приложи рамките на избраното изображение към останалите до края") + "\tP")
         m.addSeparator()
         a_open = m.addAction(tr("Покажи файла във Finder") if IS_MAC else tr("Покажи файла в Explorer"))
         act = m.exec(gpos)
@@ -1454,6 +1500,8 @@ class MainWindow(QMainWindow):
             self.remove_selected()
         elif act == a_apply:
             self.apply_current_to_selected()
+        elif act == a_following:
+            self.apply_current_to_following()
         elif act == a_open and self.current:
             import subprocess
             if IS_MAC:

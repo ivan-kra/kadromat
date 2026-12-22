@@ -103,7 +103,7 @@ class FrameBox(QFrame):
         self.apply_btn.clicked.connect(lambda: self.applyRequested.emit(self.frame.uid))
         self.unapply_btn = QPushButton(tr("Премахни от избраните"))
         self.unapply_btn.setToolTip(tr("Премахва рамката само от избраните изображения;\n"
-                                       "за останалите изображения тя се запазва"))
+                                       "за останалите изображения тя се запазва") + "  (X)")
         self.unapply_btn.clicked.connect(lambda: self.unapplyRequested.emit(self.frame.uid))
         row = QHBoxLayout()
         row.addWidget(self.apply_btn)

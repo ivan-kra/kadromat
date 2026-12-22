@@ -88,8 +88,14 @@ EN = {
         "Selects the 2nd, 4th, 6th… thumbnail (e.g. all right pages)",
     "Приложи рамките на показаното изображение към избраните":
         "Apply the frames of the shown image to the selected ones",
-    "Копира позициите на всички рамки от показаното изображение към всички избрани":
-        "Copies the positions of all frames of the shown image to all selected images",
+    "Копира позициите на всички рамки и изправянето на текста от показаното изображение към всички избрани":
+        "Copies the positions and text straightening of all frames of the shown image to all selected images",
+    "Приложи рамките на избраното изображение към останалите до края":
+        "Apply the frames of the selected image to all subsequent images",
+    "Копира рамките и изправянето на текста от показаното изображение към всички следващи до края на списъка":
+        "Copies the frames and text straightening of the shown image to all following images, to the end of the list",
+    "Няма следващи изображения": "There are no following images",
+    "Първо изберете рамка": "Select a frame first",
     "Премахни избраните от партидата": "Remove selected from the batch",
     "Файловете не се изтриват от диска": "The files are not deleted from the disk",
     "Завърти по часовниковата стрелка": "Rotate clockwise",
